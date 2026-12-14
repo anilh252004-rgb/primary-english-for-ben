@@ -169,7 +169,10 @@ table.gt tr:nth-child(even) td{background:#fffaf3}
   body{font-size:16px}
   .logo span{display:none}
   .nav a span{display:none}
-  .nav a{font-size:20px;padding:6px 10px}
+  .nav a{font-size:20px;padding:6px 8px}
+  .nav{flex-wrap:nowrap;gap:2px}
+  .topbar{gap:6px;padding:8px 10px}
+  .stars-pill{padding:4px 9px}
   h1{font-size:26px}
   .hero{padding:20px}.hero h1{font-size:26px}.hero .owl{font-size:64px}
   .q{font-size:20px}
