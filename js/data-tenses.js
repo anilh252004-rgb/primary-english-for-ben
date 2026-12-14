@@ -16,7 +16,7 @@ const TENSES = [
     {t:"fill", q:"Lan ___ (study) English on Mondays.", a:["studies"], e:"study → studies"},
     {t:"mc", q:"I ___ like spiders.", o:["don't","doesn't","not"], a:0, e:"I → don't"},
     {t:"mc", q:"___ your dad drive a car?", o:["Do","Does","Is"], a:1, e:"your dad = he → Does"},
-    {t:"mc", q:"He ___ have breakfast at 7.", o:["always","is always","alwayses"], a:0, e:"Trạng từ tần suất đứng trước động từ thường"},
+    {t:"mc", q:"He ___ breakfast at 7.", o:["always has","has always","always have"], a:0, e:"Trạng từ tần suất đứng trước động từ thường; He → has"},
     {t:"order", w:["gets","She","up","at","six"], a:"She gets up at six", e:"She + V-s"}
   ]},
 { id: "present-continuous", level: "basic", icon: "▶️", name: "Present Continuous", vi: "Hiện tại tiếp diễn",
