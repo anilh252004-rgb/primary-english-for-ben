@@ -64,6 +64,26 @@ English|/ˈɪŋɡlɪʃ/|môn Tiếng Anh|🔤
 Science|/ˈsaɪəns/|môn Khoa học|🔬
 Music|/ˈmjuːzɪk/|môn Âm nhạc|🎵
 Art|/ɑːt/|môn Mĩ thuật|🎨
+sharpener|/ˈʃɑːpnə/|cái gọt bút chì|✏️
+marker|/ˈmɑːkə/|bút dạ, bút lông|🖊️
+chalk|/tʃɔːk/|phấn viết bảng|⬜
+dictionary|/ˈdɪkʃənri/|từ điển|📘
+calculator|/ˈkælkjuleɪtə/|máy tính bỏ túi|🧮
+timetable|/ˈtaɪmteɪbl/|thời khóa biểu|🗓️
+subject|/ˈsʌbdʒɪkt/|môn học|📚
+Vietnamese|/ˌvjetnəˈmiːz/|môn Tiếng Việt|🇻🇳
+History|/ˈhɪstri/|môn Lịch sử|🏺
+Geography|/dʒiˈɒɡrəfi/|môn Địa lí|🌏
+PE|/ˌpiː ˈiː/|môn Thể dục|🤸|Viết đầy đủ: Physical Education
+IT|/ˌaɪ ˈtiː/|môn Tin học|🖥️|Viết đầy đủ: Information Technology
+classmate|/ˈklɑːsmeɪt/|bạn cùng lớp|🧑‍🤝‍🧑
+headteacher|/ˌhedˈtiːtʃə/|thầy/cô hiệu trưởng|👨‍💼
+test|/test/|bài kiểm tra|💯
+exercise|/ˈeksəsaɪz/|bài tập|📄
+break time|/ˈbreɪk taɪm/|giờ ra chơi|🔔
+gym|/dʒɪm/|phòng thể dục|🏀
+canteen|/kænˈtiːn/|căng tin|🥪
+computer room|/kəmˈpjuːtə ruːm/|phòng máy tính|💻
 `},
 { id: "animals", name: "Animals", vi: "Con vật", icon: "🐼", color: "#b8e986", words: `
 dog|/dɒɡ/|con chó|🐶
@@ -448,6 +468,26 @@ park|/pɑːk/|công viên|🌳
 cinema|/ˈsɪnəmə/|rạp chiếu phim|🎬
 museum|/mjuˈziːəm/|bảo tàng|🏛️
 post office|/ˈpəʊst ˌɒfɪs/|bưu điện|🏤
+bank|/bæŋk/|ngân hàng|🏦
+market|/ˈmɑːkɪt/|chợ|🧺
+bookshop|/ˈbʊkʃɒp/|hiệu sách|📚
+pharmacy|/ˈfɑːməsi/|hiệu thuốc|💊
+restaurant|/ˈrestrɒnt/|nhà hàng|🍽️
+café|/ˈkæfeɪ/|quán cà phê|☕
+hotel|/həʊˈtel/|khách sạn|🏨
+police station|/pəˈliːs ˌsteɪʃn/|đồn cảnh sát, đồn công an|👮
+fire station|/ˈfaɪə ˌsteɪʃn/|trạm cứu hỏa|🧑‍🚒
+swimming pool|/ˈswɪmɪŋ puːl/|bể bơi|🏊
+stadium|/ˈsteɪdiəm/|sân vận động|🏟️
+beach|/biːtʃ/|bãi biển|🏖️
+village|/ˈvɪlɪdʒ/|làng quê|🏘️
+city|/ˈsɪti/|thành phố|🌆
+shopping mall|/ˈʃɒpɪŋ mɔːl/|trung tâm mua sắm|🛍️
+pagoda|/pəˈɡəʊdə/|ngôi chùa|🛕
+church|/tʃɜːtʃ/|nhà thờ|⛪
+farm|/fɑːm/|trang trại|🚜
+factory|/ˈfæktri/|nhà máy|🏭
+bakery|/ˈbeɪkəri/|tiệm bánh|🥐
 `},
 { id: "hobbies", name: "Sports & Hobbies", vi: "Thể thao & Sở thích", icon: "⚽", color: "#ffadad", words: `
 football|/ˈfʊtbɔːl/|bóng đá|⚽
@@ -512,6 +552,26 @@ open|/ˈəʊpən/|mở|📂|Quá khứ: opened
 close|/kləʊz/|đóng|🚪|Quá khứ: closed
 buy|/baɪ/|mua|🛒|Quá khứ: bought (bất quy tắc)
 go to bed|/ɡəʊ tə ˈbed/|đi ngủ|🛏️|Quá khứ: went to bed
+wake up|/weɪk ˈʌp/|thức giấc|⏰|Quá khứ: woke up (bất quy tắc)
+take a shower|/teɪk ə ˈʃaʊə/|tắm (vòi sen)|🚿|Quá khứ: took a shower (bất quy tắc)
+get dressed|/ɡet ˈdrest/|mặc quần áo|👕|Quá khứ: got dressed
+comb hair|/kəʊm ˈheə/|chải tóc|💇|Quá khứ: combed hair (chữ b trong comb không đọc)
+make the bed|/meɪk ðə ˈbed/|dọn giường|🛏️|Quá khứ: made the bed (bất quy tắc)
+have lunch|/hæv ˈlʌntʃ/|ăn trưa|🍱|Quá khứ: had lunch
+have dinner|/hæv ˈdɪnə/|ăn tối|🍽️|Quá khứ: had dinner
+cook|/kʊk/|nấu ăn|🍳|Quá khứ: cooked
+feed the cat|/fiːd ðə ˈkæt/|cho mèo ăn|🐱|Quá khứ: fed the cat (bất quy tắc)
+water the plants|/ˈwɔːtə ðə ˈplɑːnts/|tưới cây|🪴|Quá khứ: watered the plants
+ride a bike|/raɪd ə ˈbaɪk/|đạp xe đạp|🚲|Quá khứ: rode a bike (bất quy tắc)
+climb|/klaɪm/|leo, trèo|🧗|Quá khứ: climbed (chữ b không đọc)
+fly a kite|/flaɪ ə ˈkaɪt/|thả diều|🪁|Quá khứ: flew a kite (bất quy tắc)
+take photos|/teɪk ˈfəʊtəʊz/|chụp ảnh|📷|Quá khứ: took photos (bất quy tắc)
+talk|/tɔːk/|nói chuyện|💬|Quá khứ: talked
+laugh|/lɑːf/|cười (thành tiếng)|😂|Quá khứ: laughed
+cry|/kraɪ/|khóc|😭|Quá khứ: cried
+think|/θɪŋk/|suy nghĩ|🤔|Quá khứ: thought (bất quy tắc)
+sit down|/sɪt ˈdaʊn/|ngồi xuống|🪑|Quá khứ: sat down (bất quy tắc)
+stand up|/stænd ˈʌp/|đứng lên|🧍|Quá khứ: stood up (bất quy tắc)
 `}
 ];
 

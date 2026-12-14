@@ -129,7 +129,7 @@ function topicCard(t) {
     <div class="bar"><i style="width:${pct}%"></i></div><p style="font-size:13px;margin-top:4px">Đã thuộc ${n}/${t.words.length}</p></a>`;
 }
 route(/^\/vocab$/, () => {
-  app.innerHTML = `<h1>📚 Từ vựng theo chủ đề</h1><p class="sub">Chọn một chủ đề để học. Mỗi chủ đề có 30 từ kèm phiên âm, hình minh họa và trò chơi luyện tập.</p>
+  app.innerHTML = `<h1>📚 Từ vựng theo chủ đề</h1><p class="sub">Chọn một chủ đề để học. Mỗi chủ đề có 30–50 từ kèm phiên âm, hình minh họa và trò chơi luyện tập.</p>
   <input class="search" id="q" placeholder="🔍 Tìm từ (tiếng Anh hoặc tiếng Việt)…"><div id="sr"></div>
   <div class="grid" style="margin-top:16px">${TOPICS.map(topicCard).join("")}</div>`;
   $("#q").addEventListener("input", e => {
@@ -284,7 +284,7 @@ function runExercise(box, items, key, back) {
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.innerHTML = (ok ? "🎉 Đúng rồi! " : `😅 Chưa đúng. Đáp án: <b>${esc(correctText)}</b>. `) + (it.e ? `<br>💡 ${esc(it.e)}` : "");
       if (it.sayAfter) say(it.sayAfter);
-      go.style.display = "inline-flex"; go.focus();
+      go.style.display = "inline-flex"; setTimeout(() => go.focus(), 200);
       go.onclick = () => { i++; i < items.length ? q() : end(); };
     };
     if (it.t === "mc") {
@@ -297,13 +297,13 @@ function runExercise(box, items, key, back) {
       });
     } else if (it.t === "fill") {
       area.innerHTML = `<div class="fill"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án…"><button class="btn blue" id="chk">Kiểm tra</button></div>`;
-      const inp = $("#inp", area); inp.focus();
+      const inp = $("#inp", area); setTimeout(() => inp.focus(), 50);
       const check = () => {
         if (go.style.display !== "none" || !inp.value.trim()) return;
         const ok = it.a.some(a => norm(a) === norm(inp.value));
         inp.classList.add(ok ? "ok" : "bad"); inp.disabled = true; finish(ok, it.a[0]);
       };
-      $("#chk", area).onclick = check; inp.onkeydown = e => e.key === "Enter" && check();
+      $("#chk", area).onclick = check; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
     } else if (it.t === "order" || it.t === "spell") {
       const isSpell = it.t === "spell";
       const parts = isSpell ? it.word.en.replace(/ /g, "␣").split("") : it.w;
