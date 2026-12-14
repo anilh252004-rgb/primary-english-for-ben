@@ -277,6 +277,38 @@ tired|/ˈtaɪəd/|mệt mỏi|😫
 happy|/ˈhæpi/|vui vẻ|😊
 sad|/sæd/|buồn|😢
 `},
+{ id: "feelings", name: "Feelings", vi: "Cảm xúc", icon: "😊", color: "#ffcad4", words: `
+happy|/ˈhæpi/|vui vẻ|😊
+sad|/sæd/|buồn|😢
+angry|/ˈæŋɡri/|tức giận|😠
+scared|/skeəd/|sợ hãi|😨|Hay dùng: I'm scared of dogs.
+excited|/ɪkˈsaɪtɪd/|hào hứng, phấn khích|🤩
+bored|/bɔːd/|chán|😑
+tired|/ˈtaɪəd/|mệt mỏi|😫
+sleepy|/ˈsliːpi/|buồn ngủ|😪
+surprised|/səˈpraɪzd/|ngạc nhiên|😲
+worried|/ˈwʌrid/|lo lắng|😟
+nervous|/ˈnɜːvəs/|hồi hộp, căng thẳng|😬
+shy|/ʃaɪ/|nhút nhát, ngại ngùng|🙈
+proud|/praʊd/|tự hào|🥇
+calm|/kɑːm/|bình tĩnh|😌|Chữ l không đọc
+relaxed|/rɪˈlækst/|thư giãn, thoải mái|🧘
+lonely|/ˈləʊnli/|cô đơn|🥺
+upset|/ʌpˈset/|buồn bực, khó chịu|😞
+confused|/kənˈfjuːzd/|bối rối|😕
+embarrassed|/ɪmˈbærəst/|xấu hổ|😳
+jealous|/ˈdʒeləs/|ghen tị|😒
+friendly|/ˈfrendli/|thân thiện|🤗
+kind|/kaɪnd/|tốt bụng|💗
+brave|/breɪv/|dũng cảm|🦸
+funny|/ˈfʌni/|hài hước, buồn cười|😂
+cheerful|/ˈtʃɪəfl/|vui tươi|😄
+grumpy|/ˈɡrʌmpi/|cáu kỉnh|😤
+fine|/faɪn/|ổn, khỏe|👌|Hỏi: How are you? – I'm fine, thank you.
+great|/ɡreɪt/|tuyệt vời|🌟
+love|/lʌv/|yêu thương|❤️
+feeling|/ˈfiːlɪŋ/|cảm xúc|🎭
+`},
 { id: "clothes", name: "Clothes", vi: "Quần áo", icon: "👕", color: "#f4acb7", words: `
 shirt|/ʃɜːt/|áo sơ mi|👔
 T-shirt|/ˈtiː ʃɜːt/|áo phông|👕

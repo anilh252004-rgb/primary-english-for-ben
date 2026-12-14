@@ -3,7 +3,7 @@
 Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề, ngữ pháp cơ bản và các thì tiếng Anh, có bài tập chấm điểm ngay.
 
 ## Nội dung
-- **Từ vựng:** 16 chủ đề, 540 từ (Trường học, Giao thông & Địa điểm, Hoạt động hằng ngày mỗi chủ đề 50 từ; các chủ đề khác 30 từ), có phiên âm, nghĩa, hình minh họa, phát âm.
+- **Từ vựng:** 17 chủ đề, 570 từ (Trường học, Giao thông & Địa điểm, Hoạt động hằng ngày mỗi chủ đề 50 từ; các chủ đề khác, kể cả Cảm xúc, 30 từ), có phiên âm, nghĩa, hình minh họa, phát âm.
   - Luyện tập: Flashcard, Chọn nghĩa, Nhìn hình chọn từ, Nghe & chọn, Đánh vần, Ghép cặp (chọn 10 / 20 / 30 câu).
 - **Ngữ pháp cơ bản:** 12 bài (a/an, số nhiều, to be, đại từ, this/that, there is/are, have/has, can, giới từ, từ để hỏi, like + V-ing & câu mệnh lệnh, so sánh), mỗi bài 24 câu chia 3 đề.
 - **Các thì:** 12 thì + "be going to" (5 thì cơ bản cho tiểu học, 8 thì nâng cao), bảng tổng hợp, 47 động từ bất quy tắc. Tổng 522 câu bài tập ngữ pháp và các thì.
