@@ -4,6 +4,8 @@ const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
+const CONTR = { "don't": "do not", "doesn't": "does not", "didn't": "did not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "can't": "cannot", "can not": "cannot", "won't": "will not", "haven't": "have not", "hasn't": "has not", "hadn't": "had not", "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are", "he's": "he is", "she's": "she is", "it's": "it is", "let's": "let us" };
+const ansNorm = s => { let t = norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); for (const [k, v] of Object.entries(CONTR)) t = t.split(k).join(v); return t; };
 const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim();
 
 /* ---------- lưu tiến độ ---------- */
@@ -122,7 +124,7 @@ route(/^\/$/, () => {
 /* ---------- từ vựng ---------- */
 function topicCard(t) {
   const n = learnedCount(t.id), pct = Math.round(n / t.words.length * 100);
-  const st = Math.max(...["mean", "word", "listen", "spell", "match"].map(m => P.stars[`v-${t.id}-${m}`] || 0));
+  const st = Math.max(...["mean", "word", "listen", "spell", "type", "match"].map(m => P.stars[`v-${t.id}-${m}`] || 0));
   return `<a class="card" href="#/vocab/${t.id}" style="border-top:8px solid ${t.color}">
     ${st ? `<span class="starsmall">${"⭐".repeat(st)}</span>` : ""}
     <div class="ic">${t.icon}</div><h3>${t.vi}</h3><p>${t.name} · ${t.words.length} từ</p>
@@ -161,6 +163,7 @@ route(/^\/vocab\/([\w-]+)$/, id => {
     <a class="btn blue" href="#/vocab/${id}/quiz/word">🖼️ Nhìn hình chọn từ</a>
     <a class="btn green" href="#/vocab/${id}/quiz/listen">🎧 Nghe & chọn</a>
     <a class="btn green" href="#/vocab/${id}/quiz/spell">🔤 Đánh vần</a>
+    <a class="btn" href="#/vocab/${id}/quiz/type">⌨️ Gõ từ</a>
     <a class="btn ghost" href="#/vocab/${id}/match">🧠 Ghép cặp</a>
   </div>
   <div class="words" id="wl">${t.words.map(w => wordCard(t, w)).join("")}</div>`;
@@ -213,7 +216,8 @@ route(/^\/vocab\/([\w-]+)\/flash$/, id => {
 });
 
 /* quiz từ vựng */
-const MODE_NAME = { mean: "📝 Chọn nghĩa", word: "🖼️ Nhìn hình chọn từ", listen: "🎧 Nghe & chọn", spell: "🔤 Đánh vần" };
+const hintOf = en => en.split("").map((c, i) => c === " " ? "  " : /[A-Za-z]/.test(c) ? (i === 0 || en[i - 1] === " " ? c : "_") : c).join(" ");
+const MODE_NAME = { mean: "📝 Chọn nghĩa", word: "🖼️ Nhìn hình chọn từ", listen: "🎧 Nghe & chọn", spell: "🔤 Đánh vần", type: "⌨️ Gõ từ" };
 route(/^\/vocab\/([\w-]+)\/quiz\/(\w+)$/, (id, mode) => {
   const t = getTopic(id); if (!t || !MODE_NAME[mode]) return notFound();
   const N = qCount(), pool = pick(t.words, N);
@@ -222,6 +226,7 @@ route(/^\/vocab\/([\w-]+)\/quiz\/(\w+)$/, (id, mode) => {
     if (mode === "mean") { const o = shuffle([w, ...others]); return { t: "mc", q: `${spk(w.en)} <span>${esc(w.en)}</span> <span style="color:var(--muted);font-size:18px">${esc(w.ipa)}</span>`, o: o.map(x => x.vi), a: o.indexOf(w), e: `${w.en} = ${w.vi}`, auto: w.en }; }
     if (mode === "word") { const o = shuffle([w, ...others]); return { t: "mc", q: `<span class="pic">${w.pic}</span><span>${esc(w.vi)}</span>`, o: o.map(x => x.en), a: o.indexOf(w), e: `${w.vi} = ${w.en} ${w.ipa}`, sayAfter: w.en }; }
     if (mode === "listen") { const o = shuffle([w, ...others]); return { t: "mc", q: `<button class="btn blue" data-say="${esc(w.en)}">🔊 Nghe lại</button><span>Em nghe thấy từ nào?</span>`, o: o.map(x => `${x.pic} ${x.en}`), a: o.indexOf(w), e: `Từ vừa đọc: ${w.en} (${w.vi})`, auto: w.en }; }
+    if (mode === "type") return { t: "fill", q: `<span class="pic">${w.pic}</span><span>${esc(w.vi)}</span> ${spk(w.en)}<div style="flex-basis:100%;font-size:20px;letter-spacing:4px;color:var(--muted)">💡 ${esc(hintOf(w.en))} <small style="letter-spacing:0">(${w.en.replace(/[^A-Za-z]/g, "").length} chữ cái)</small></div>`, a: [w.en], e: `${w.vi} = ${w.en} ${w.ipa}`, sayAfter: w.en };
     return { t: "spell", word: w, q: `<span class="pic">${w.pic}</span><span>${esc(w.vi)}</span> ${spk(w.en)}`, a: [w.en], e: `${w.vi} = ${w.en}`, auto: w.en };
   });
   app.innerHTML = `<div class="crumb"><a href="#/vocab">📚 Từ vựng</a> › <a href="#/vocab/${id}">${t.vi}</a> › ${MODE_NAME[mode]}</div>
@@ -300,7 +305,7 @@ function runExercise(box, items, key, back) {
       const inp = $("#inp", area); setTimeout(() => inp.focus(), 50);
       const check = () => {
         if (go.style.display !== "none" || !inp.value.trim()) return;
-        const ok = it.a.some(a => norm(a) === norm(inp.value));
+        const ok = it.a.some(a => ansNorm(a) === ansNorm(inp.value));
         inp.classList.add(ok ? "ok" : "bad"); inp.disabled = true; finish(ok, it.a[0]);
       };
       $("#chk", area).onclick = check; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
@@ -328,7 +333,7 @@ function runExercise(box, items, key, back) {
         if (go.style.display !== "none" || !chosen.length) return;
         const got = isSpell ? chosen.map(c => c.p).join("").replace(/␣/g, " ") : chosen.map(c => c.p).join(" ");
         const target = isSpell ? it.word.en : it.a;
-        finish(norm(got) === norm(target), target + (it.end || ""));
+        finish(ansNorm(got) === ansNorm(target), target + (it.end || ""));
         if (!isSpell) say(target);
       };
       draw();
@@ -483,6 +488,11 @@ function buildOrderItems(lesson) {
   });
   return out;
 }
+function toTyping(x) {
+  if (x.t === "mc") { const ans = x.o[x.a], n = ans.split(" ").length; return { t: "fill", q: x.q + (n > 1 ? ` (${n} từ)` : ""), a: [ans], e: x.e }; }
+  if (x.t === "order") return { t: "fill", q: "Gõ lại thành câu đúng: " + shuffle(x.w).join(" / "), a: [x.a], e: x.e };
+  return x;
+}
 function exerciseSets(box, lesson, key, back) {
   const all = lesson.exercises, orders = buildOrderItems(lesson);
   const size = Math.ceil(all.length / 3), sets = [0, 1, 2].map(n => all.slice(n * size, n * size + size)).filter(x => x.length);
@@ -490,10 +500,13 @@ function exerciseSets(box, lesson, key, back) {
     ${sets.map((s, n) => `<button class="btn ${["", "blue", "green"][n]}" data-set="${n}">📝 Đề ${n + 1} (${s.length} câu) ${P.stars[key + "-s" + (n + 1)] ? "⭐".repeat(P.stars[key + "-s" + (n + 1)]) : ""}</button>`).join("")}
     <button class="btn ghost" data-set="rand">🎲 Ngẫu nhiên 10 câu</button><button class="btn ghost" data-set="all">📚 Làm tất cả (${all.length} câu)</button></div>
     <p style="margin-top:14px"><b>🧱 Ghép câu:</b> các từ bị xáo trộn, em bấm lần lượt để xếp thành câu đúng (có ${orders.length} câu).</p>
-    <div class="modes"><button class="btn" style="background:#9b5de5;box-shadow:0 4px 0 #7b3fc4" data-set="order">🧱 Ghép câu (${Math.min(10, orders.length)} câu) ${P.stars[key + "-sorder"] ? "⭐".repeat(P.stars[key + "-sorder"]) : ""}</button></div>`;
+    <p style="margin-top:14px"><b>⌨️ Gõ đáp án:</b> không có lựa chọn sẵn, em tự gõ từ còn thiếu hoặc gõ lại cả câu.</p>
+    <div class="modes"><button class="btn blue" data-set="type">⌨️ Gõ đáp án (10 câu) ${P.stars[key + "-stype"] ? "⭐".repeat(P.stars[key + "-stype"]) : ""}</button>
+    <button class="btn" style="background:#9b5de5;box-shadow:0 4px 0 #7b3fc4" data-set="order">🧱 Ghép câu (${Math.min(10, orders.length)} câu) ${P.stars[key + "-sorder"] ? "⭐".repeat(P.stars[key + "-sorder"]) : ""}</button></div>`;
   box.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
     const v = b.dataset.set;
     if (v === "order") runExercise(box, pick(orders, 10), key + "-sorder", back);
+    else if (v === "type") runExercise(box, pick(all, 10).map(toTyping), key + "-stype", back);
     else if (v === "rand") runExercise(box, pick(all, 10), key + "-srand", back);
     else if (v === "all") runExercise(box, shuffle(all), key + "-sall", back);
     else runExercise(box, shuffle(sets[+v]), key + "-s" + (+v + 1), back);
