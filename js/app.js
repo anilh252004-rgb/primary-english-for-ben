@@ -4,7 +4,7 @@ const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
-const CONTR = { "don't": "do not", "doesn't": "does not", "didn't": "did not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "can't": "cannot", "can not": "cannot", "won't": "will not", "haven't": "have not", "hasn't": "has not", "hadn't": "had not", "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are", "he's": "he is", "she's": "she is", "it's": "it is", "let's": "let us" };
+const CONTR = { "don't": "do not", "doesn't": "does not", "didn't": "did not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "can't": "cannot", "shouldn't": "should not", "mustn't": "must not", "couldn't": "could not", "can not": "cannot", "won't": "will not", "haven't": "have not", "hasn't": "has not", "hadn't": "had not", "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are", "he's": "he is", "she's": "she is", "it's": "it is", "let's": "let us" };
 const ansNorm = s => { let t = norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); for (const [k, v] of Object.entries(CONTR)) t = t.split(k).join(v); return t; };
 const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim();
 
@@ -279,7 +279,7 @@ function runExercise(box, items, key, back) {
     const it = items[i];
     box.innerHTML = `<div class="ex"><div class="ex-top"><span>Câu ${i + 1} / ${items.length}</span><span>✅ ${right}</span></div>
       <div class="progress"><i style="width:${i / items.length * 100}%"></i></div>
-      <div class="q">${it.t === "order" ? `🧱 Sắp xếp thành câu đúng:${it.vi ? `<div style="flex-basis:100%;font-size:17px;color:var(--muted);font-weight:700">💡 Nghĩa: ${esc(it.vi)}</div>` : ""}` : it.q.includes("<") ? it.q : esc(it.q)}</div>
+      ${it.sec ? `<div class="sec">${esc(it.sec)}</div>` : ""}${it.ctx ? `<div class="ctx">${it.ctx}</div>` : ""}<div class="q${it.ctx || it.sec ? " q-sm" : ""}">${it.t === "order" ? `🧱 Sắp xếp thành câu đúng:${it.vi ? `<div style="flex-basis:100%;font-size:17px;color:var(--muted);font-weight:700">💡 Nghĩa: ${esc(it.vi)}</div>` : ""}` : it.q.includes("<") ? it.q : esc(it.q)}</div>
       <div id="area"></div><div class="feedback" id="fb"></div>
       <div class="ex-foot"><button class="btn" id="go" style="display:none">Tiếp tục ➡️</button></div></div>`;
     const area = $("#area", box), fb = $("#fb", box), go = $("#go", box);
@@ -293,12 +293,12 @@ function runExercise(box, items, key, back) {
       go.onclick = () => { i++; i < items.length ? q() : end(); };
     };
     if (it.t === "mc") {
-      area.innerHTML = `<div class="opts">${it.o.map((o, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}. ${esc(o)}</button>`).join("")}</div>`;
+      area.innerHTML = `<div class="opts">${it.o.map((o, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}. ${it.html ? o : esc(o)}</button>`).join("")}</div>`;
       area.querySelectorAll(".opt").forEach(b => b.onclick = () => {
         if (go.style.display !== "none") return;
         const k = +b.dataset.k, ok = k === it.a;
         b.classList.add(ok ? "ok" : "bad"); area.querySelectorAll(".opt")[it.a].classList.add("ok");
-        finish(ok, it.o[it.a]);
+        finish(ok, String(it.o[it.a]).replace(/<[^>]+>/g, ""));
       });
     } else if (it.t === "fill") {
       area.innerHTML = `<div class="fill"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án…"><button class="btn blue" id="chk">Kiểm tra</button></div>`;
@@ -423,12 +423,30 @@ route(/^\/irregular$/, () => {
 route(/^\/test$/, () => {
   app.innerHTML = `<h1>🏆 Kiểm tra tổng hợp</h1><p class="sub">Chọn loại bài kiểm tra. Mỗi lần làm, câu hỏi được lấy ngẫu nhiên nên lần nào cũng khác.</p>
   <div class="grid big3">
+    <a class="card" href="#/test/hk1" style="background:#fff4d6"><div class="ic">📝</div><h3>Đề ôn HK1 – Tiếng Anh 6</h3><p>4 đề ôn thi học kỳ 1 lớp 6 (36 câu/đề)</p></a>
     <a class="card" href="#/test/run/vocab"><div class="ic">📚</div><h3>Từ vựng tổng hợp</h3><p>20 câu từ tất cả chủ đề</p>${P.stars["test-vocab"] ? `<span class="starsmall">${"⭐".repeat(P.stars["test-vocab"])}</span>` : ""}</a>
     <a class="card" href="#/test/run/grammar"><div class="ic">🧩</div><h3>Ngữ pháp tổng hợp</h3><p>15 câu từ ${GRAMMAR.length} bài ngữ pháp</p>${P.stars["test-grammar"] ? `<span class="starsmall">${"⭐".repeat(P.stars["test-grammar"])}</span>` : ""}</a>
     <a class="card" href="#/test/run/basic"><div class="ic">⏰</div><h3>5 thì cơ bản</h3><p>15 câu: hiện tại đơn, tiếp diễn, quá khứ đơn, tương lai</p>${P.stars["test-basic"] ? `<span class="starsmall">${"⭐".repeat(P.stars["test-basic"])}</span>` : ""}</a>
     <a class="card" href="#/test/run/order"><div class="ic">🧱</div><h3>Ghép câu tổng hợp</h3><p>15 câu xáo trộn từ ngữ pháp và các thì</p>${P.stars["test-order"] ? `<span class="starsmall">${"⭐".repeat(P.stars["test-order"])}</span>` : ""}</a>
     <a class="card" href="#/test/run/alltenses"><div class="ic">🚀</div><h3>Tất cả các thì</h3><p>20 câu từ cả ${TENSES.length} thì</p>${P.stars["test-alltenses"] ? `<span class="starsmall">${"⭐".repeat(P.stars["test-alltenses"])}</span>` : ""}</a>
   </div>`;
+});
+route(/^\/test\/hk1$/, () => {
+  const card = (href, ic, h, p, k) => `<a class="card" href="${href}"><div class="ic">${ic}</div><h3>${h}</h3><p>${p}</p>${P.stars[k] ? `<span class="starsmall">${"⭐".repeat(P.stars[k])}</span>` : ""}${P.best[k] != null ? `<p><b>Cao nhất: ${P.best[k]}%</b></p>` : ""}</a>`;
+  app.innerHTML = `<div class="crumb"><a href="#/test">🏆 Kiểm tra</a> › Đề ôn HK1 lớp 6</div><h1>📝 Đề ôn tập HK1 – Tiếng Anh 6</h1>
+  <p class="sub">Theo đề ôn tập của trường (4 đề). Mỗi đề làm theo đúng thứ tự từ câu 5 đến câu 40: phát âm, trọng âm, chọn đáp án, biển báo, điền đoạn văn, đọc hiểu, dạng đúng của từ, từ điển, viết lại câu. Phần I (nghe) không có file âm thanh nên được bỏ qua.</p>
+  <div class="grid">${EXAMS_HK1.map(x => card(`#/test/hk1/${x.id}`, "📄", x.title, `${x.items.length} câu · ${x.topic}`, "hk1-" + x.id)).join("")}
+  ${card("#/test/hk1/mix", "🎲", "Trộn 4 đề", "20 câu ngẫu nhiên từ cả 4 đề", "hk1-mix")}
+  ${card("#/test/hk1/write", "⌨️", "Chỉ phần tự luận", "15 câu gõ đáp án: dạng từ, từ điển, viết lại câu", "hk1-write")}</div>`;
+});
+route(/^\/test\/hk1\/(\w+)$/, id => {
+  const all = EXAMS_HK1.flatMap(x => x.items);
+  let items, title;
+  if (id === "mix") { items = pick(all, 20); title = "🎲 Trộn 4 đề"; }
+  else if (id === "write") { items = pick(all.filter(x => x.t === "fill"), 15); title = "⌨️ Phần tự luận"; }
+  else { const ex = EXAMS_HK1.find(x => x.id === id); if (!ex) return notFound(); items = ex.items; title = "📄 " + ex.title; }
+  app.innerHTML = `<div class="crumb"><a href="#/test">🏆 Kiểm tra</a> › <a href="#/test/hk1">Đề ôn HK1 lớp 6</a> › ${title}</div><h1>${title}</h1><p class="sub">${items.length} câu. Câu nào chưa đúng sẽ có giải thích ngay bên dưới.</p><div id="ex"></div>`;
+  runExercise($("#ex"), items, "hk1-" + id, "#/test/hk1");
 });
 route(/^\/test\/run\/(\w+)$/, kind => {
   let items, title;

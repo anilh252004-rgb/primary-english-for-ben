@@ -9,6 +9,7 @@ Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề,
 - **Các thì:** 12 thì + "be going to" (5 thì cơ bản cho tiểu học, 8 thì nâng cao), bảng tổng hợp, 47 động từ bất quy tắc. Tổng 522 câu bài tập ngữ pháp và các thì.
 - **⌨️ Gõ đáp án:** mỗi bài ngữ pháp và mỗi thì có chế độ tự gõ (không có lựa chọn sẵn); chấp nhận cả dạng viết tắt và viết đầy đủ (don't = do not).
 - **🧱 Ghép câu:** mỗi bài ngữ pháp và mỗi thì có chế độ sắp xếp từ bị xáo trộn thành câu đúng (tự tạo từ câu ví dụ và bài tập, khoảng 550 câu), kèm trang Ghép câu tổng hợp.
+- **Đề ôn HK1 – Tiếng Anh 6:** 4 đề ôn tập (36 câu/đề, bỏ phần nghe) gồm phát âm, trọng âm, biển báo, điền đoạn văn, đọc hiểu, dạng từ, từ điển, viết lại câu; có giải thích từng câu (`js/data-hk1-6.js`).
 - **Kiểm tra tổng hợp**, chấm sao ⭐, lưu tiến độ trên máy (localStorage), đếm ngày học liên tiếp.
 
 ## Sửa nội dung
