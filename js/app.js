@@ -131,9 +131,9 @@ function topicCard(t) {
     <div class="bar"><i style="width:${pct}%"></i></div><p style="font-size:13px;margin-top:4px">Đã thuộc ${n}/${t.words.length}</p></a>`;
 }
 route(/^\/vocab$/, () => {
-  app.innerHTML = `<h1>📚 Từ vựng theo chủ đề</h1><p class="sub">Chọn một chủ đề để học. Mỗi chủ đề có 30–50 từ kèm phiên âm, hình minh họa và trò chơi luyện tập.</p>
+  app.innerHTML = `<h1>📚 Từ vựng theo chủ đề</h1><p class="sub">Chọn một chủ đề để học. Mỗi chủ đề có 30–50 từ kèm phiên âm, hình minh họa và trò chơi luyện tập. Mỗi tính từ có sẵn dạng so sánh hơn và so sánh nhất.</p>
   <input class="search" id="q" placeholder="🔍 Tìm từ (tiếng Anh hoặc tiếng Việt)…"><div id="sr"></div>
-  <div class="grid" style="margin-top:16px">${TOPICS.map(topicCard).join("")}</div>`;
+  ${[["", "🌈 Chủ đề cơ bản"], ["noun", "📦 Danh từ theo chủ đề"], ["adj", "✨ Tính từ theo chủ đề"]].map(([k, h]) => `<h2>${h}</h2><div class="grid">${TOPICS.filter(t => (t.group || "") === k).map(topicCard).join("")}</div>`).join("")}`;
   $("#q").addEventListener("input", e => {
     const q = norm(e.target.value);
     if (q.length < 2) return $("#sr").innerHTML = "";
