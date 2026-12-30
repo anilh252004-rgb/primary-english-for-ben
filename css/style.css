@@ -192,3 +192,35 @@ table.gt tr:nth-child(even) td{background:#fffaf3}
 .q u{text-decoration-thickness:3px}
 .opt u{text-decoration-thickness:2px}
 @media (max-width:600px){.q.q-sm{font-size:17px}.passage{font-size:15px;max-height:220px}}
+
+/* hội thoại */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
+.steps div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.steps b{display:block}.steps span{font-size:14px;color:var(--muted)}
+.talk-set{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px;font-weight:700}
+.talk-set select{font:inherit;padding:7px 10px;border-radius:11px;border:2px solid var(--line);background:#fff}
+.talk-bar{position:sticky;top:64px;z-index:5;background:#fff4d6;border:2px solid #ffd166;border-radius:14px;padding:10px 16px;margin-bottom:12px;font-size:17px}
+.talk-bar:empty{display:none}
+.chat{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.line{display:flex;gap:10px;align-items:flex-start;max-width:88%}
+.line.right{align-self:flex-end;flex-direction:row-reverse}
+.who{font-size:34px;line-height:1;text-align:center;min-width:52px}
+.who small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-top:4px}
+.bub{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px 14px;transition:border-color .2s,background .2s}
+.line.right .bub{background:#eef6ff}
+.bub .en{font-size:20px;font-weight:800}.bub .vi{color:var(--muted);font-size:15px}
+.pause{color:#c9bca6;font-weight:400;font-style:normal}
+.line.now .bub{border-color:var(--blue);background:#e7f1ff}
+.line.you .bub{border-color:var(--green);background:#ebfbee}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts button{border:none;background:#f6f1e8;border-radius:10px;padding:6px 10px;font:inherit;font-size:15px;cursor:pointer}
+.acts button[hidden]{display:none}
+.acts .rec{background:var(--red);color:#fff;animation:recp 1s infinite alternate}
+@keyframes recp{to{opacity:.55}}
+.hide-en .line:not(.peek) .en,.hide-vi .line:not(.peek) .vi,.line.mine .en{filter:blur(7px);user-select:none}
+.tr{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:12px 16px;border-radius:14px;border:3px solid var(--line);outline:none;resize:vertical}
+.tr:focus{border-color:var(--blue)}
+.feedback.cmp{display:block;background:#fff9db;color:var(--ink);font-weight:600}
+.feedback mark{background:#ffe066;border-radius:4px;padding:0 3px}
+.feedback .speak{vertical-align:middle}
+@media (max-width:600px){.line{max-width:100%}.who{min-width:42px;font-size:28px}.bub .en{font-size:18px}.nav a{padding:6px 6px}}

@@ -10,6 +10,7 @@ Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề,
 - **⌨️ Gõ đáp án:** mỗi bài ngữ pháp và mỗi thì có chế độ tự gõ (không có lựa chọn sẵn); chấp nhận cả dạng viết tắt và viết đầy đủ (don't = do not).
 - **🧱 Ghép câu:** mỗi bài ngữ pháp và mỗi thì có chế độ sắp xếp từ bị xáo trộn thành câu đúng (tự tạo từ câu ví dụ và bài tập, hơn 800 câu), kèm trang Ghép câu tổng hợp.
 - **Đề ôn HK1 – Tiếng Anh 6:** 4 đề ôn tập (36 câu/đề, bỏ phần nghe) gồm phát âm, trọng âm, biển báo, điền đoạn văn, đọc hiểu, dạng từ, từ điển, viết lại câu; có giải thích từng câu (`js/data-hk1-6.js`).
+- **💬 Hội thoại & Luyện dịch:** 16 hội thoại (128 câu thoại) có Nghe cả đoạn, Shadowing, Đóng vai, Ghi âm giọng mình, ẩn tiếng Anh / tiếng Việt, chỉnh tốc độ và 3 dạng bài tập; 12 đề dịch Việt–Anh, Anh–Việt (100 câu, 4 đoạn văn) (`js/data-dialogues.js`, `js/talk.js`).
 - **Kiểm tra tổng hợp**, chấm sao ⭐, lưu tiến độ trên máy (localStorage), đếm ngày học liên tiếp.
 
 ## Sửa nội dung

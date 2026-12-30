@@ -88,7 +88,7 @@ function render() {
   speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
   const h = location.hash.slice(1) || "/";
   for (const [re, fn] of routes) { const m = h.match(re); if (m) { fn(...m.slice(1)); break; } }
-  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", h.startsWith("/" + a.dataset.nav) || (a.dataset.nav === "tenses" && h.startsWith("/tense")) || (a.dataset.nav === "tenses" && h.startsWith("/irregular"))));
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", h.startsWith("/" + a.dataset.nav) || (a.dataset.nav === "talk" && h.startsWith("/translate")) || (a.dataset.nav === "tenses" && h.startsWith("/tense")) || (a.dataset.nav === "tenses" && h.startsWith("/irregular"))));
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", render);
@@ -115,6 +115,7 @@ route(/^\/$/, () => {
     <a class="card" href="#/vocab"><div class="ic">📚</div><h3>Từ vựng</h3><p>${TOPICS.length} chủ đề · ${totalWords} từ · flashcard, nghe, đánh vần, ghép cặp</p></a>
     <a class="card" href="#/grammar"><div class="ic">🧩</div><h3>Ngữ pháp cơ bản</h3><p>${GRAMMAR.length} bài: to be, a/an, số nhiều, can, giới từ…</p></a>
     <a class="card" href="#/tenses"><div class="ic">⏰</div><h3>Các thì tiếng Anh</h3><p>12 thì + "be going to": công thức, dấu hiệu, ví dụ và bài tập</p></a>
+    <a class="card" href="#/talk"><div class="ic">💬</div><h3>Hội thoại & Luyện dịch</h3><p>${DIALOGUES.length} hội thoại: nghe, shadowing, đóng vai, ghi âm · ${TRANSLATIONS.length} đề dịch</p></a>
     <a class="card" href="#/test"><div class="ic">🏆</div><h3>Kiểm tra tổng hợp</h3><p>Làm bài ngẫu nhiên để ôn tập và nhận sao</p></a>
   </div>
   <h2>🌟 Học tiếp nào</h2>
@@ -534,4 +535,4 @@ function exerciseSets(box, lesson, key, back) {
 }
 function notFound() { app.innerHTML = `<h1>🙈 Không tìm thấy trang</h1><a class="btn" href="#/">Về trang chủ</a>`; }
 
-updateStars(); render();
+// js/start.js gọi render() sau khi mọi trang (kể cả talk.js) đã đăng ký
