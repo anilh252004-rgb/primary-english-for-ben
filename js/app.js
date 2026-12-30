@@ -486,8 +486,8 @@ function buildOrderItems(lesson) {
   const out = [], seen = new Set();
   // lấy đúng một câu: câu chứa chỗ trống (nếu có), bỏ phần hội thoại "– trả lời" và câu phụ
   const pickPart = q => { const parts = String(q).split(/\s+–\s+|(?<=[.!?])\s+(?=[A-Z_])/); return parts.find(p => p.includes("___")) || parts[0]; };
-  const QW = /^(is|are|am|was|were|do|does|did|can|will|would|have|has|had|what|where|who|when|why|how|which)\b/i;
-  const add = (sentence, vi, e) => {
+  const QW = /^(is|are|am|was|were|do|does|did|can|will|would|have|has|had|what|where|who|when|why|how|which|whose)\b/i;
+  const add = (sentence, vi, e, ctx) => {
     let s = String(sentence).replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
     if (!s || /→|___|–|\/|"/.test(s)) return;
     const m = s.match(/[.?!]+$/), end = m ? m[0] : (QW.test(s) ? "?" : ".");
@@ -496,17 +496,19 @@ function buildOrderItems(lesson) {
     const words = body.split(" ");
     if (words.length < 3 || words.length > 10) return;
     const k = norm(body); if (seen.has(k)) return; seen.add(k);
-    out.push({ t: "order", w: words, a: body, end, vi: vi || "", e: e || "" });
+    out.push({ t: "order", w: words, a: body, end, vi: vi || "", e: e || "", ctx });
   };
   lesson.examples.forEach(([en, vi]) => add(en.includes(" – ") ? pickPart(en) : en, en.includes(" – ") ? "" : vi, "Câu ví dụ trong bài học"));
   lesson.exercises.forEach(x => {
-    if (x.t === "order") add(x.a, "", x.e);
+    if (x.ask) add(x.ask, "", x.e, x.ctx);
+    else if (x.t === "order") add(x.a + (x.end || ""), "", x.e, x.ctx);
     else if (x.t === "mc") add(pickPart(x.q).replace("___", x.o[x.a]), "", x.e);
     else if (x.t === "fill") add(pickPart(x.q).replace("___", x.a[0]), "", x.e);
   });
   return out;
 }
 function toTyping(x) {
+  if (x.ask && x.t !== "fill") return { t: "fill", ctx: x.ctx, q: "Gõ lại thành câu đúng: " + shuffle(x.ask.replace(/[.?!]+$/, "").split(" ")).join(" / "), a: [x.ask], e: x.e };
   if (x.t === "mc") { const ans = x.o[x.a], n = ans.split(" ").length; return { t: "fill", q: x.q + (n > 1 ? ` (${n} từ)` : ""), a: [ans], e: x.e }; }
   if (x.t === "order") return { t: "fill", q: "Gõ lại thành câu đúng: " + shuffle(x.w).join(" / "), a: [x.a], e: x.e };
   return x;
