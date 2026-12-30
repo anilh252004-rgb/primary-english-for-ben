@@ -85,13 +85,11 @@ routes.unshift([/^\/$/, () => {
       <div class="chips">${now ? `<a class="btn" href="#/mission/${now.id}/${nextStar(now)}">🚀 Bay tới ${esc(now.vi)}</a>` : ""}</div>
       <div class="chips"><a class="chip" href="#/ship">🛠️ Tàu và phòng</a><button class="chip" id="eye">👀 ${A.rest ? `Nghỉ mắt sau ${restLeft()} phút` : "Nghỉ mắt ngay"}</button><a class="chip" href="#/parent">👨‍👩‍👧 Phụ huynh</a></div></div>
     <a class="myship" href="#/ship" aria-label="Nâng cấp tàu">${shipSVG()}</a></section>
-  <h2>🌌 Bản đồ 12 chòm sao</h2>
+  <h2>🌌 12 chòm sao hoàng đạo</h2>
   ${locked ? `<p class="sub">Thắp thêm ${need(locked) - allLit()} ngôi sao để bay tới ${signOf(locked) ? "chòm sao " + signOf(locked).vi : "hành tinh " + esc(locked.vi)}.</p>` : ""}
-  <div class="zmap">${PLANETS.filter(signOf).map(zCard).join("")}</div>
-  <h2>🪐 Các hành tinh khác</h2>
-  <div class="galaxy">${PLANETS.filter(t => !signOf(t)).map(t => open(t)
-    ? `<a class="planet ${lit(t) === size(t) ? "full" : ""}" href="#/planet/${t.id}">${ball(t)}<b>${esc(t.vi)}</b><small>⭐ ${lit(t)}/${size(t)}</small></a>`
-    : `<div class="planet lock">${ball(t)}<b>${esc(t.vi)}</b><small>🔒 cần ${need(t)} sao</small></div>`).join("")}</div>
+  <div class="zmap">${PLANETS.filter(t => signOf(t) && !signOf(t).half).map(zCard).join("")}</div>
+  <h2>🐾 ${MY_STARS.length} chòm sao linh vật</h2>
+  <div class="zmap">${PLANETS.filter(t => signOf(t) && signOf(t).half).map(zCard).join("")}</div>
   <h2>🛰️ Trạm luyện tập</h2>
   <div class="grid">${[["vocab", "📚", "Từ vựng", `${TOPICS.length} chủ đề, học tự do`], ["grammar", "🧩", "Ngữ pháp", `${GRAMMAR.length} bài`], ["tenses", "⏰", "Các thì", "12 thì và be going to"], ["talk", "💬", "Hội thoại", `${DIALOGUES.length} đoạn nói và luyện dịch`], ["test", "🏆", "Kiểm tra", "Bài tổng hợp và đề HK1"], ["progress", "📈", "Tiến độ", `${P.days.length} ngày đã học`]]
     .map(([h, i, n, p]) => `<a class="card" href="#/${h}"><div class="ic">${i}</div><h3>${n}</h3><p>${p}</p></a>`).join("")}</div>`;
@@ -100,12 +98,14 @@ routes.unshift([/^\/$/, () => {
 
 /* ---------- chòm sao của một hành tinh ---------- */
 let justLit = null, unlocked = null;
-// 12 chủ đề đầu dùng chòm sao hoàng đạo (js/zodiac.js); các chủ đề còn lại xếp sao uốn lượn
-const SIGN = { fruits: "aries", animals: "taurus", family: "gemini", colours: "cancer", school: "leo", feelings: "virgo", food: "libra", body: "scorpio", numbers: "sagittarius", jobs: "capricorn", house: "aquarius", clothes: "pisces" };
-const signOf = t => ZODIAC.find(z => z.id === SIGN[t.id]);
+// 12 chủ đề đầu dùng chòm sao hoàng đạo (js/zodiac.js), 15 chủ đề sau dùng linh vật (js/mascots.js);
+// chủ đề nào thêm sau này mà chưa có hình thì tạm xếp sao uốn lượn
+const signOf = t => MY_STARS.find(z => z.topic === t.id) || ZODIAC.find(z => ZODIAC_TOPIC[z.id] === t.id);
+const starsAt = (z, ...box) => (z.half ? myStarPoints : zodiacPoints)(z, ...box);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // hộp vẽ trong khung rộng 400; Kim Ngưu và Bạch Dương chừa chỗ cho hình con vật
 const BOX = { taurus: [30, 24, 288, 140], aries: [82, 72, 243, 112.5] };
+const MBOX = [62, 40, 276, 276];
 function winding(t) {
   let h = [...t.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const rnd = () => (h = h * 1103515245 + 12345 >>> 0) / 4294967296, N = size(t);
   const p = Array.from({ length: N }, (_, i) => { const r = i / 3 | 0, c = r % 2 ? 2 - i % 3 : i % 3; return [66 + c * 134 + (rnd() - .5) * 34, 62 + r * 122 + (rnd() - .5) * 44]; });
@@ -114,7 +114,7 @@ function winding(t) {
 /* Trả về: p = vị trí sao, m = sao thuộc nhiệm vụ nào, lead = sao mang số của từng nhiệm vụ, lines = nét nối */
 function layout(t) {
   const z = signOf(t); if (!z) return winding(t);
-  const N = size(t); let p = zodiacPoints(z, ...(BOX[z.id] || [48, 40, 304, 250])), lines = z.lines.map(l => [...l]), m;
+  const N = size(t); let p = starsAt(z, ...(z.half ? MBOX : BOX[z.id] || [48, 40, 304, 250])), lines = z.lines.map(l => [...l]), m;
   if (p.length < N) { // ít sao hơn bài: thêm sao nhỏ ở giữa nét dài nhất, rồi đánh số lại theo đường nối
     while (p.length < N) { let b = 0; lines.forEach((l, i) => { if (dist(p[l[0]], p[l[1]]) > dist(p[lines[b][0]], p[lines[b][1]])) b = i; }); const [i, j] = lines[b]; p.push([(p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2]); lines.splice(b, 1, [i, p.length - 1], [p.length - 1, j]); }
     m = []; let k = 0; const go = i => { m[i] = k++; lines.forEach(([a, b]) => { if (a === i && m[b] == null) go(b); if (b === i && m[a] == null) go(a); }); }; go(0);
@@ -126,7 +126,8 @@ function layout(t) {
   return { p, m, lead, lines, R: 22, z, H: Math.max({ taurus: 205, aries: 235 }[z.id] || 0, ...p.map(q => q[1] + 38)) };
 }
 // hình con vật mờ phía sau; tọa độ gốc theo bản phác thảo rồi thu nhỏ cho khớp hộp vẽ
-function beast(z, H) {
+function beast(z, H, done) {
+  if (z.half) return `<g transform="translate(${MBOX[0]} ${MBOX[1]}) scale(${MBOX[2] / 100})">${mascotSVG(z, done)}</g>`;
   if (z.id === "taurus") {
     const p = zodiacPoints(z, 110, 215, 720, 350), t1 = p[5], t2 = p[8], x = (p[2][0] + p[7][0]) / 2, y = (p[4][1] + p[2][1]) / 2;
     return `<g transform="translate(-14 -62) scale(.4)"><g fill="#8f83d6" opacity=".42"><ellipse cx="${x + 215}" cy="${y + 62}" rx="185" ry="104"/><rect x="${x + 75}" y="${y + 100}" width="40" height="125" rx="18"/><rect x="${x + 135}" y="${y + 110}" width="36" height="112" rx="17"/><rect x="${x + 290}" y="${y + 100}" width="38" height="122" rx="18"/><rect x="${x + 345}" y="${y + 80}" width="38" height="142" rx="18"/></g>
@@ -138,10 +139,10 @@ function beast(z, H) {
   return `<text x="200" y="${H / 2 + 66}" font-size="190" opacity=".13" aria-hidden="true">${z.ic}</text>`;
 }
 const zCard = t => { // thẻ chòm sao trên bản đồ
-  const z = signOf(t), p = zodiacPoints(z, 14, 12, 172, 76), N = size(t), ok = open(t);
+  const z = signOf(t), p = starsAt(z, ...(z.half ? [14, 9, 172, 82] : [14, 12, 172, 76])), N = size(t), ok = open(t);
   const on = i => isLit(t, Math.floor(i * N / p.length));
-  const sky = `<svg viewBox="0 0 200 100" aria-hidden="true">${z.lines.map(([i, j]) => `<path d="M${p[i]}L${p[j]}" stroke="${on(i) && on(j) ? "#FFD166" : "#9d94d6"}" stroke-width="2.2" stroke-linecap="round" ${on(i) && on(j) ? "" : `stroke-dasharray="1.5 4.5"`}/>`).join("")}${p.map(([x, y], i) => `<path d="${starPath(x, y, 7.5)}" fill="${on(i) ? "#FFD166" : "#5b5294"}" stroke="${on(i) ? "#fff3cf" : "#b3aae6"}" stroke-width="1.2"/>`).join("")}</svg>`;
-  const body = `<span class="zi">${z.ic}</span>${sky}<b>${esc(z.vi)} <i>${z.en}</i></b><small>${t.icon} ${esc(t.vi)}</small><small>${ok ? `⭐ ${lit(t)}/${N}` : `🔒 cần ${need(t)} sao`}</small>`;
+  const sky = `<svg viewBox="0 0 200 100" aria-hidden="true">${z.half ? `<g transform="translate(59 9) scale(.82)">${mascotSVG(z, lit(t) / N)}</g>` : ""}${z.lines.map(([i, j]) => `<path d="M${p[i]}L${p[j]}" stroke="${on(i) && on(j) ? "#FFD166" : "#9d94d6"}" stroke-width="2.2" stroke-linecap="round" ${on(i) && on(j) ? "" : `stroke-dasharray="1.5 4.5"`}/>`).join("")}${p.map(([x, y], i) => `<path d="${starPath(x, y, 7.5)}" fill="${on(i) ? "#FFD166" : "#5b5294"}" stroke="${on(i) ? "#fff3cf" : "#b3aae6"}" stroke-width="1.2"/>`).join("")}</svg>`;
+  const body = `<span class="zi">${z.ic || ""}</span>${sky}<b>${esc(z.vi)} <i>${z.en}</i></b><small>${t.icon} ${esc(t.vi)}</small><small>${ok ? `⭐ ${lit(t)}/${N}` : `🔒 cần ${need(t)} sao`}</small>`;
   return ok ? `<a class="zcard ${lit(t) === N ? "full" : ""}" href="#/planet/${t.id}">${body}</a>` : `<div class="zcard lock">${body}</div>`;
 };
 const starPath = (x, y, R) => "M" + Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? R * .56 : R, a = Math.PI * (k / 5 - .5); return (x + r * Math.cos(a)).toFixed(1) + " " + (y + r * Math.sin(a)).toFixed(1); }).join("L") + "Z";
@@ -149,8 +150,8 @@ route(/^\/planet\/([\w-]+)$/, id => {
   const t = getTopic(id); if (!t) return notFound(); if (!open(t)) { location.hash = "#/"; return; }
   const g = layout(t), z = g.z, nx = nextStar(t), fresh = justLit && justLit.id === id ? justLit.n : -1; justLit = null;
   app.innerHTML = `<div class="crumb"><a href="#/">🌌 Bản đồ sao</a> › ${esc(t.vi)}</div>
-  <h1>${z ? `${z.ic} ${esc(z.vi)} <span class="en-name">${z.en}</span> ${spk(z.en)}` : `${t.icon} Chòm sao ${esc(t.vi)}`}</h1><p class="sub">${z ? `Chủ đề ${esc(t.vi)}. ` : ""}${nx < 0 ? "Em đã thắp sáng cả chòm sao! Bấm vào ngôi sao để chơi lại." : `Đã sáng ${lit(t)}/${size(t)} sao. Bấm vào ngôi sao đang nhấp nháy.`}</p>
-  <svg class="sky" viewBox="0 0 400 ${Math.ceil(g.H)}">${z ? beast(z, g.H) : ""}
+  <h1>${z ? `${z.ic || t.icon} ${esc(z.vi)} <span class="en-name">${z.en}</span> ${spk(z.en)}` : `${t.icon} Chòm sao ${esc(t.vi)}`}</h1><p class="sub">${z ? `Chủ đề ${esc(t.vi)}. ` : ""}${nx < 0 ? "Em đã thắp sáng cả chòm sao! Bấm vào ngôi sao để chơi lại." : `Đã sáng ${lit(t)}/${size(t)} sao. Bấm vào ngôi sao đang nhấp nháy.`}</p>
+  <svg class="sky" viewBox="0 0 400 ${Math.ceil(g.H)}">${z ? beast(z, g.H, lit(t) / size(t)) : ""}
   ${g.lines.map(([i, j]) => { const a = g.m[i], b = g.m[j], on = isLit(t, a) && isLit(t, b); return `<line class="${on ? "ray" : "dim"} ${on && (fresh === a || fresh === b) ? "new" : ""}" x1="${g.p[i][0]}" y1="${g.p[i][1]}" x2="${g.p[j][0]}" y2="${g.p[j][1]}"/>`; }).join("")}
   ${g.p.map(([x, y], i) => g.lead.includes(i) ? "" : `<g class="mini ${isLit(t, g.m[i]) ? "on" : ""} ${g.m[i] === fresh ? "new" : ""}"><path class="st" d="${starPath(x, y, 10)}" stroke-linejoin="round"/></g>`).join("")}
   ${g.lead.map((i, n) => { const [x, y] = g.p[i], R = g.R, on = isLit(t, n), can = on || n === nx, s = `<g class="${on ? "on" : ""} ${n === nx ? "next" : ""} ${n === fresh ? "new" : ""}"><circle cx="${x}" cy="${y}" r="${R + 3}" fill="transparent"/><path class="st" d="${starPath(x, y, R)}" stroke-linejoin="round"/><text x="${x}" y="${y + (R > 30 ? 7 : 5.5)}" font-size="${R > 30 ? 19 : 15}" fill="${can ? "#2E294E" : "#fff"}">${n + 1}</text></g>`;

@@ -188,7 +188,8 @@ a.zcard:hover{transform:translateY(-3px);border-color:var(--sun)}
 @media (max-width:700px){
   body{font-size:17px}
   .nav a{padding:7px 7px}
-  .stars-pill{font-size:14px;padding:5px 8px}
+  .stars-pill{font-size:13px;padding:4px 7px;flex:none}
+  .topbar .nav{gap:0}.topbar .nav a{padding:6px 5px;font-size:19px}
   .topbar{gap:4px}
   .logo{font-size:20px}
   .deck h1{font-size:26px}.deck .pet{width:104px}.deck .talkbox{min-width:200px}.deck .myship{display:none}

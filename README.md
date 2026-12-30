@@ -5,6 +5,7 @@ Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề,
 ## Giao diện vũ trụ (AstroKids)
 - **Bản đồ sao:** mỗi chủ đề từ vựng là một hành tinh, cứ 5 từ là một ngôi sao. Làm xong nhiệm vụ 6 câu thì sao sáng và nối thành chòm sao; 5 hành tinh mở sẵn, sau đó cứ 3 sao mở thêm một hành tinh.
 - **12 chòm sao hoàng đạo:** 12 chủ đề đầu dùng hình chòm sao thật (Bạch Dương, Kim Ngưu…), vị trí sao gần đúng, có giãn nhẹ cho dễ bấm (`js/zodiac.js`).
+- **15 chòm sao linh vật tự tạo:** Rồng, Thỏ, Mèo… cho 15 chủ đề còn lại; học càng nhiều, con vật càng hiện rõ (`js/mascots.js`).
 - **3 mini-game:** Nghe và chạm, Bắn thiên thạch, Nói cùng Bông (mèo phi hành gia). Trả lời chưa đúng thì được thử lại, không bị trừ điểm.
 - **Bụi sao ✨:** đổi màu tàu, mũ, cánh và đồ trong phòng của Bông.
 - **Phụ huynh:** khóa bằng phép tính, báo cáo 7 ngày, nhắc nghỉ mắt 15 / 20 phút, tắt âm thanh.
