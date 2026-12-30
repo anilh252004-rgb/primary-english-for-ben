@@ -46,7 +46,7 @@ const MY_STARS = MASCOTS.map(m => {
 });
 // linh vật dạng SVG; lit = 0..1 là phần đã học: chưa xong thì mờ, học xong thì hiện rõ
 const mascotSVG = (m, lit = 1) => { const two = h => h + `<g transform="translate(100 0) scale(-1 1)">${h}</g>`;
-  return `<g opacity="${(.18 + .82 * lit).toFixed(2)}">${two(m.back)}<ellipse cx="50" cy="58" rx="39" ry="34" fill="${m.c}"/>${two(m.front)}${m.mid}</g>`; };
+  return `<g opacity="${(.18 + .82 * lit).toFixed(2)}">${two(m.back)}${m.plain ? "" : `<ellipse cx="50" cy="58" rx="39" ry="34" fill="${m.c}"/>`}${two(m.front)}${m.mid}</g>`; };
 // 12 cung hoàng đạo gắn với 12 chủ đề còn lại
 const ZODIAC_TOPIC = { aries:"fruits", taurus:"animals", gemini:"family", cancer:"colours", leo:"school", virgo:"feelings", libra:"food", scorpio:"body", sagittarius:"numbers", capricorn:"jobs", aquarius:"clothes", pisces:"house" };
 function myStarPoints(z, x, y, w, h) { // giữ tỉ lệ vuông, nằm giữa khung

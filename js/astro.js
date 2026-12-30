@@ -101,6 +101,9 @@ let justLit = null, unlocked = null;
 // 12 chủ đề đầu dùng chòm sao hoàng đạo (js/zodiac.js), 15 chủ đề sau dùng linh vật (js/mascots.js);
 // chủ đề nào thêm sau này mà chưa có hình thì tạm xếp sao uốn lượn
 const signOf = t => MY_STARS.find(z => z.topic === t.id) || ZODIAC.find(z => ZODIAC_TOPIC[z.id] === t.id);
+const buddyOf = z => ZODIAC_MASCOTS.find(m => m.id === z.id); // linh vật của cung hoàng đạo
+const mascotBox = (m, done = 1) => `<svg viewBox="-22 -10 144 122" role="img" aria-label="${esc(m.vi)}">${mascotSVG(m, done)}</svg>`;
+const greet = (m, text) => `<div class="greet"><div class="pal">${mascotBox(m)}</div><div class="say">${text}</div></div>`;
 const starsAt = (z, ...box) => (z.half ? myStarPoints : zodiacPoints)(z, ...box);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // hộp vẽ trong khung rộng 400; Kim Ngưu và Bạch Dương chừa chỗ cho hình con vật
@@ -136,13 +139,13 @@ function beast(z, H, done) {
     <circle cx="${x - 92}" cy="${y + 62}" r="7" fill="#2E294E"/><circle cx="${x - 60}" cy="${y + 54}" r="7" fill="#2E294E"/><path d="M${x - 94} ${y + 88}q20 14 44-4" stroke="#2E294E" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x - 52}" cy="${y + 4}" r="13" fill="#fff"/><circle cx="${x - 55}" cy="${y + 5}" r="7" fill="#2E294E"/></g>`;
   }
   if (z.id === "aries") return `<g transform="translate(-12.5 -31.5) scale(.45)"><g opacity=".3" fill="#c9bfff"><ellipse cx="430" cy="380" rx="210" ry="118"/><circle cx="300" cy="300" r="66"/><circle cx="400" cy="275" r="70"/><circle cx="510" cy="290" r="64"/><circle cx="700" cy="370" r="80"/><path d="M660 440Q700 520 746 438Z"/><rect x="310" y="470" width="34" height="80" rx="16"/><rect x="520" y="470" width="34" height="80" rx="16"/></g><path d="M700 350q-56-84-96-20q-24 60 28 66q36-4 22-36" fill="none" stroke="#c9bfff" stroke-width="22" stroke-linecap="round" opacity=".45"/><circle cx="722" cy="362" r="8" fill="#2E294E"/></g>`;
-  return `<text x="200" y="${H / 2 + 66}" font-size="190" opacity=".13" aria-hidden="true">${z.ic}</text>`;
+  return `<g opacity=".17" transform="translate(${200 - 50 * 2.1} ${H / 2 - 54 * 2.1}) scale(2.1)" aria-hidden="true">${mascotSVG(buddyOf(z))}</g>`;
 }
 const zCard = t => { // thẻ chòm sao trên bản đồ
   const z = signOf(t), p = starsAt(z, ...(z.half ? [14, 9, 172, 82] : [14, 12, 172, 76])), N = size(t), ok = open(t);
   const on = i => isLit(t, Math.floor(i * N / p.length));
   const sky = `<svg viewBox="0 0 200 100" aria-hidden="true">${z.half ? `<g transform="translate(59 9) scale(.82)">${mascotSVG(z, lit(t) / N)}</g>` : ""}${z.lines.map(([i, j]) => `<path d="M${p[i]}L${p[j]}" stroke="${on(i) && on(j) ? "#FFD166" : "#9d94d6"}" stroke-width="2.2" stroke-linecap="round" ${on(i) && on(j) ? "" : `stroke-dasharray="1.5 4.5"`}/>`).join("")}${p.map(([x, y], i) => `<path d="${starPath(x, y, 7.5)}" fill="${on(i) ? "#FFD166" : "#5b5294"}" stroke="${on(i) ? "#fff3cf" : "#b3aae6"}" stroke-width="1.2"/>`).join("")}</svg>`;
-  const body = `<span class="zi">${z.ic || ""}</span>${sky}<b>${esc(z.vi)} <i>${z.en}</i></b><small>${t.icon} ${esc(t.vi)}</small><small>${ok ? `⭐ ${lit(t)}/${N}` : `🔒 cần ${need(t)} sao`}</small>`;
+  const body = `${z.half ? "" : `<span class="zi">${mascotBox(buddyOf(z), lit(t) / N)}</span>`}${sky}<b>${esc(z.vi)} <i>${z.en}</i></b><small>${t.icon} ${esc(t.vi)}</small><small>${ok ? `⭐ ${lit(t)}/${N}` : `🔒 cần ${need(t)} sao`}</small>`;
   return ok ? `<a class="zcard ${lit(t) === N ? "full" : ""}" href="#/planet/${t.id}">${body}</a>` : `<div class="zcard lock">${body}</div>`;
 };
 const starPath = (x, y, R) => "M" + Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? R * .56 : R, a = Math.PI * (k / 5 - .5); return (x + r * Math.cos(a)).toFixed(1) + " " + (y + r * Math.sin(a)).toFixed(1); }).join("L") + "Z";
@@ -156,9 +159,20 @@ route(/^\/planet\/([\w-]+)$/, id => {
   ${g.p.map(([x, y], i) => g.lead.includes(i) ? "" : `<g class="mini ${isLit(t, g.m[i]) ? "on" : ""} ${g.m[i] === fresh ? "new" : ""}"><path class="st" d="${starPath(x, y, 10)}" stroke-linejoin="round"/></g>`).join("")}
   ${g.lead.map((i, n) => { const [x, y] = g.p[i], R = g.R, on = isLit(t, n), can = on || n === nx, s = `<g class="${on ? "on" : ""} ${n === nx ? "next" : ""} ${n === fresh ? "new" : ""}"><circle cx="${x}" cy="${y}" r="${R + 3}" fill="transparent"/><path class="st" d="${starPath(x, y, R)}" stroke-linejoin="round"/><text x="${x}" y="${y + (R > 30 ? 7 : 5.5)}" font-size="${R > 30 ? 19 : 15}" fill="${can ? "#2E294E" : "#fff"}">${n + 1}</text></g>`;
     return can ? `<a href="#/mission/${id}/${n}" aria-label="Nhiệm vụ ${n + 1}${on ? ", đã sáng" : ""}">${s}</a>` : s; }).join("")}</svg>
+  ${z && !z.half ? greet(buddyOf(z), nx < 0 ? `Mình là <b>${esc(buddyOf(z).vi)}</b>. Cảm ơn em đã thắp sáng cả chòm sao!` : `Mình là <b>${esc(buddyOf(z).vi)}</b>. Thắp thêm ${size(t) - lit(t)} ngôi sao nữa giúp mình nhé!`) : ""}
   <div class="modes" style="justify-content:center;margin-top:22px">${nx >= 0 ? `<a class="btn" href="#/mission/${id}/${nx}">🚀 Nhiệm vụ ${nx + 1}</a>` : ""}<a class="btn ghost" href="#/vocab/${id}">📚 Xem từ vựng</a></div>`;
   if (fresh >= 0) { setTimeout(() => chime([659, 784, 988, 1175]), 900); if (nx < 0) setTimeout(confetti, 1200); }
   if (unlocked) { const u = unlocked; unlocked = null; const at = location.hash; setTimeout(() => location.hash === at && flight(u), fresh >= 0 ? 2600 : 300); }
+});
+/* ---------- 4 bạn linh vật đón bé ở các trang học ---------- */
+const HELLO = {
+  grammar: ["Hi! I'm Mit!", "Mình là <b>Vịt Mít</b>. Em chọn một bài, đọc ví dụ rồi làm bài tập cùng mình nhé!"],
+  tenses: ["Hello! I'm Snowy!", "Mình là <b>Gấu Tuyết</b>. Em học thì hiện tại đơn trước, rồi tới các thì khác nhé!"],
+  talk: ["Hi! I'm Candy!", "Mình là <b>Cún Kẹo</b>. Em nghe trước, rồi nói theo mình thật to nào!"],
+  test: ["Hello! I'm Dreamy!", "Mình là <b>Bướm Mơ</b>. Cứ bình tĩnh làm từng câu, sai thì mình học lại!"] };
+FRIENDS.forEach(m => {
+  const rt = routes.find(([re]) => re.test("/" + m.page)), old = rt[1];
+  rt[1] = (...a) => { old(...a); const at = $(".sub", app) || $("h1", app); at.insertAdjacentHTML("afterend", greet(m, `${HELLO[m.page][1]} ${spk(HELLO[m.page][0])}`)); };
 });
 function overlay(html) { const o = document.createElement("div"); o.className = "over"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.innerHTML = `<div class="in">${html}</div>`; document.body.appendChild(o); return o; }
 function flight(t) {
