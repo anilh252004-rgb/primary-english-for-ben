@@ -241,5 +241,5 @@ route(/^\/translate\/([VE]\d)$/, id => {
   };
   q();
 });
-window.__talk = { orderItems, gapItems, replyItems, accepted };
+window.__talk = { toggleRec, stopRec, clips, orderItems, gapItems, replyItems, accepted };
 })();

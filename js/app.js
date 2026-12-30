@@ -288,7 +288,7 @@ function runExercise(box, items, key, back) {
     const finish = (ok, correctText) => {
       beep(ok); if (ok) right++; else wrong.push([it, correctText]);
       fb.className = "feedback " + (ok ? "ok" : "bad");
-      fb.innerHTML = (ok ? "🎉 Đúng rồi! " : `😅 Chưa đúng. Đáp án: <b>${esc(correctText)}</b>. `) + (it.e ? `<br>💡 ${esc(it.e)}` : "");
+      fb.innerHTML = (ok ? "🎉 Đúng rồi! " : `💫 Gần đúng rồi! Đáp án là: <b>${esc(correctText)}</b>. `) + (it.e ? `<br>💡 ${esc(it.e)}` : "");
       if (it.sayAfter) say(it.sayAfter);
       go.style.display = "inline-flex"; setTimeout(() => go.focus(), 200);
       go.onclick = () => { i++; i < items.length ? q() : end(); };
@@ -472,14 +472,12 @@ route(/^\/test\/run\/(\w+)$/, kind => {
 /* ---------- tiến độ ---------- */
 route(/^\/progress$/, () => {
   app.innerHTML = `<h1>📈 Tiến độ của em</h1>
-  <div class="statrow"><div class="stat"><b>${totalStars()}</b><span>Ngôi sao</span></div><div class="stat"><b>${streak()} 🔥</b><span>Ngày liên tiếp</span></div><div class="stat"><b>${P.days.length}</b><span>Tổng số ngày đã học</span></div></div>
+  <div class="statrow"><div class="stat"><b>${totalStars()}</b><span>Ngôi sao</span></div><div class="stat"><b>${P.astro.dust} ✨</b><span>Bụi sao</span></div><div class="stat"><b>${P.days.length}</b><span>Tổng số ngày đã học</span></div></div>
   <h2>📚 Từ vựng</h2><div class="grid">${TOPICS.map(topicCard).join("")}</div>
   <h2>🧩 Ngữ pháp & ⏰ Các thì</h2>
   <div class="lesson"><table class="gt"><tr><th>Bài</th><th>Điểm cao nhất</th><th>Sao</th></tr>
   ${[...GRAMMAR.map(g => ["g-" + g.id, "Ngữ pháp: " + g.title, "#/grammar/" + g.id]), ...TENSES.map(t => ["t-" + t.id, "Thì: " + t.vi, "#/tense/" + t.id])]
-    .map(([k, n, h]) => `<tr><td><a href="${h}">${esc(n)}</a></td><td>${bestFor(k) != null ? bestFor(k) + "%" : "—"}</td><td>${starStr(starsFor(k))}</td></tr>`).join("")}</table></div>
-  <button class="btn ghost small" id="reset">🗑️ Xóa toàn bộ tiến độ</button>`;
-  $("#reset").onclick = () => { if (confirm("Xóa hết tiến độ học? Không khôi phục được.")) { localStorage.removeItem(KEY); location.reload(); } };
+    .map(([k, n, h]) => `<tr><td><a href="${h}">${esc(n)}</a></td><td>${bestFor(k) != null ? bestFor(k) + "%" : "—"}</td><td>${starStr(starsFor(k))}</td></tr>`).join("")}</table></div>`;
 });
 
 /* ghép câu: tạo câu hoàn chỉnh từ ví dụ + bài tập (điền sẵn đáp án) rồi xáo trộn các từ */

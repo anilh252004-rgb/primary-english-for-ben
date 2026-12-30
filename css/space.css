@@ -1,0 +1,191 @@
+/* ===== GIAO DIỆN VŨ TRỤ (AstroKids) — nạp sau style.css, chỉ đổi màu và thêm phần mới ===== */
+:root{
+  --space:#2E294E; --night:#171433; --teal:#1B998B; --teal-d:#14776c; --sun:#FFD166; --pink:#EF476F; --mint:#06D6A0;
+  --bg:var(--space); --card:#fff; --ink:#2E294E; --line:#e4def5;
+  --pri:#EF476F; --pri2:#FFD166; --blue:#14776c; --green:#06b98a; --red:#f0a04b; --yellow:#FFD166;
+  --muted:#cfc8ee; --radius:24px; --shadow:0 5px 0 rgba(10,8,30,.35), 0 12px 26px rgba(10,8,30,.28);
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+body{color:#f6f3ff;font-size:18px;background:linear-gradient(180deg,#2E294E 0%,#3a3270 45%,#1d1b45 100%) fixed;background-size:auto}
+h1,h2,h3,h4,.btn,.logo,.nav a,.opt,.tile{font-family:"Baloo 2","Nunito","Segoe UI",sans-serif;line-height:1.25}
+/* bầu trời sao: 2 lớp chấm nhỏ, lấp lánh chậm */
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,#fff 1.2px,transparent 1.8px),radial-gradient(circle,#ffe9b0 1.6px,transparent 2.2px),radial-gradient(circle,#b9f3e4 1.2px,transparent 1.8px);
+  background-size:170px 190px,290px 260px,230px 310px;background-position:20px 30px,120px 90px,70px 200px;opacity:.55}
+body::after{background-position:90px 120px,30px 220px,190px 40px;opacity:.25;animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.75}}
+/* chữ trong khung trắng dùng màu tối */
+.card,.stat,.lesson,.ex,.word,.face,.bub,.mcard,.steps div,table.gt,.talk-bar,.notice,.opt,.tile,.exitem,.fbox,.search,select,textarea,input,.filter button,.panel{color:var(--ink);--muted:#625c85}
+table.gt{background:#fff;--line:#ece7f8}
+table.gt th{background:#e9e2ff}table.gt tr:nth-child(even) td{background:#faf8ff}
+.crumb a,.foot a{color:#8ff0dc}
+.word .note{color:#b3204a}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px;border-radius:12px}
+
+.topbar{background:rgba(23,20,51,.94);border-bottom:2px solid #4a4285}
+.logo b{color:var(--sun)}
+.nav a{color:#d9d2f7;padding:9px 14px}
+.nav a:hover{background:#3d3670}
+.nav a.on{background:var(--sun);color:var(--ink)}
+.stars-pill{background:#3d3670;border-color:#5b52a0;color:#fff;text-decoration:none;white-space:nowrap}
+a.stars-pill:hover{border-color:var(--sun)}
+.card{border-radius:var(--radius)}
+.bar,.progress{background:#e9e4f7}
+.bar i{background:linear-gradient(90deg,var(--teal),var(--mint))}
+
+.btn{border-radius:999px;padding:12px 22px;font-size:18px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d9a52f;min-height:48px}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{box-shadow:0 1px 0 #d9a52f}
+.btn.blue{background:var(--teal-d);color:#fff;box-shadow:0 5px 0 #0d5850}
+.btn.green{background:var(--mint);color:#143b32;box-shadow:0 5px 0 #05a47b}
+.btn.pink{background:#d6335c;color:#fff;box-shadow:0 5px 0 #a32345}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 #b9b1dc;border-color:#fff}
+.btn.small{min-height:40px;font-size:15px;padding:8px 16px}
+.btn[disabled]{opacity:.5;cursor:default}
+.speak{width:48px;height:48px;background:#d8f5ee;font-size:22px}
+.speak:hover{background:#b9ecdf}
+.opt,.mcard{border-radius:20px;box-shadow:0 5px 0 #d6cfee}
+.opt:hover{border-color:var(--teal)}
+/* trả lời chưa đúng: màu cam ấm, không đỏ gắt */
+.opt.bad,.fill input.bad{background:#fff6e6}
+.feedback.bad{background:#fff3dc;color:#7a4300}
+.feedback.ok{background:#ddfaf0;color:#0b5c46}
+.acts .rec{background:#d6335c}
+.nav a:focus-visible,.card:focus-visible{outline-color:#fff}
+
+.sec{color:#1d4fa8}.tag{color:#0f5c9e}.tag.adv{color:#a3194b}
+.btn[data-set=order]{color:#fff}
+
+/* ---------- trang chủ: thiên hà ---------- */
+.deck{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.deck .pet{width:170px;flex:none}
+.deck .talkbox{flex:1;min-width:240px}
+.deck h1{font-size:34px;margin:0 0 6px}
+.deck p{margin:0 0 14px;color:#e4defb}
+.deck .myship{width:180px;flex:none;text-decoration:none;text-align:center;color:#fff;font-weight:800}
+.pet svg,.myship svg{width:100%;height:auto;display:block}
+.pet svg,.myship svg{animation:float 4s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-9px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.chip{border:2px solid #5b52a0;background:#3d3670;color:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:16px;font-weight:800;text-decoration:none;min-height:44px}
+.chip:hover{border-color:var(--sun)}
+.galaxy{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;margin:16px 0 28px}
+.planet{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;text-align:center;border-radius:24px;padding:6px}
+.ball{position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:52px;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),transparent 32%),var(--c);box-shadow:inset -14px -14px 0 rgba(30,20,70,.2),0 0 26px -4px var(--c);transition:transform .2s}
+.planet:hover .ball{transform:scale(1.07) rotate(-4deg)}
+.planet b{font-family:"Baloo 2","Nunito",sans-serif;font-size:19px;margin-top:10px;line-height:1.2}
+.planet small{color:#ddd6fa;font-size:15px}
+.planet.lock .ball{filter:grayscale(.75) brightness(.62);box-shadow:none}
+.planet.full .ball::after{content:"👑";position:absolute;top:-20px;font-size:32px}
+
+/* ---------- chòm sao ---------- */
+.sky{max-width:560px;margin:0 auto;display:block;width:100%;height:auto;overflow:visible}
+.sky .dim{stroke:#8d84c9;stroke-width:3;stroke-dasharray:2 11;stroke-linecap:round}
+.sky .ray{stroke:var(--sun);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px #ffd166)}
+.sky .ray.new{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1s 1.1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sky text{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;text-anchor:middle}
+.sky .st{fill:#4b4387;stroke:#8d84c9;stroke-width:3}
+.sky .on .st{fill:var(--sun);stroke:#fff3cf;filter:drop-shadow(0 0 9px #ffd166)}
+.sky .next .st{fill:#fff;stroke:var(--mint);stroke-width:5}
+.sky .next{animation:pulse 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{to{transform:scale(1.12)}}
+.sky .new .st{animation:flyin 1.1s cubic-bezier(.2,.8,.3,1.2) both;transform-box:fill-box;transform-origin:center}
+@keyframes flyin{from{transform:translate(-120px,340px) scale(2.6) rotate(-300deg)}}
+
+/* ---------- nhiệm vụ (mini-game) ---------- */
+.game{max-width:760px;margin:0 auto;background:rgba(23,20,51,.72);border:3px solid #5b52a0;border-radius:32px;padding:18px;position:relative;overflow:hidden}
+.game-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;font-size:24px}
+.dots i{font-style:normal;opacity:.28;filter:grayscale(1)}.dots i.on{opacity:1;filter:none}.dots i.now{opacity:.9;filter:none;transform:scale(1.25)}
+.ask{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;margin:4px 0 14px;font-size:22px;font-weight:800}
+.ask .pic{font-size:68px;line-height:1.1}
+.ear{width:92px;height:92px;border-radius:50%;border:none;font-size:46px;background:var(--mint);box-shadow:0 6px 0 #05a47b}
+.ear:active{transform:translateY(4px);box-shadow:0 2px 0 #05a47b}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.picks button{background:#fff;color:var(--ink);border:4px solid #fff;border-radius:28px;min-height:118px;font-size:62px;font-weight:800;box-shadow:0 6px 0 #b9b1dc;line-height:1.1;padding:8px}
+.picks.words button{font-size:26px;min-height:84px;font-family:"Baloo 2","Nunito",sans-serif}
+.picks button.yes{border-color:var(--mint);background:#ddfaf0;animation:pop .45s}
+.picks button.no{opacity:.35;pointer-events:none}
+@keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}
+.buddy{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:92px}
+.buddy .pet{width:88px;flex:none}
+.say{background:#fff;color:var(--ink);border-radius:20px;padding:12px 16px;font-weight:800;font-size:18px;position:relative;flex:1}
+.say::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.pet.joy svg{animation:jump .45s ease-out 3 alternate}
+@keyframes jump{to{transform:translateY(-16px) rotate(6deg)}}
+/* bắn thiên thạch */
+.belt{position:relative;height:330px;border-radius:24px;background:radial-gradient(circle at 50% 110%,#51479a,transparent 60%),#1b1840;overflow:hidden}
+.rock{position:absolute;border:none;color:#fff;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:21px;line-height:1.1;min-width:112px;min-height:78px;max-width:46%;padding:10px 16px;
+  border-radius:52% 48% 58% 42%/55% 48% 52% 45%;background:radial-gradient(circle at 30% 25%,#a88a78,#6d5160);box-shadow:inset -8px -9px 0 rgba(0,0,0,.22);animation:drift 3.6s ease-in-out infinite alternate}
+.rock:nth-child(2n){animation-duration:4.4s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate(-9px,-10px) rotate(-3deg)}to{transform:translate(11px,13px) rotate(4deg)}}
+.rock.dodge{background:radial-gradient(circle at 30% 25%,#7d78a8,#4b4680);opacity:.6;pointer-events:none}
+.rock.boom{animation:boom .6s forwards}
+@keyframes boom{30%{transform:scale(1.25);background:var(--sun);color:var(--ink)}to{transform:scale(1.9);opacity:0}}
+.gun{position:absolute;bottom:4px;left:50%;width:78px;margin-left:-39px}
+.gun svg{width:100%;display:block}
+.beam{position:absolute;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--mint),#fff);transform-origin:0 50%;animation:beam .35s forwards;box-shadow:0 0 12px var(--mint)}
+@keyframes beam{from{opacity:1}to{opacity:0}}
+.gain{position:fixed;z-index:70;font-weight:900;font-size:26px;color:var(--sun);pointer-events:none;animation:gain 1s ease-out forwards;text-shadow:0 2px 6px #171433}
+@keyframes gain{to{transform:translateY(-90px);opacity:0}}
+.speakbox{text-align:center}
+.speakbox .pic{font-size:84px;line-height:1.1}.speakbox .en{font-size:38px;font-weight:900}
+.speakbox .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.learnt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.learnt span{background:#fff;color:var(--ink);border-radius:18px;padding:6px 8px 6px 14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bigstar{font-size:110px;line-height:1;animation:pop .7s;filter:drop-shadow(0 0 22px #ffd166)}
+
+/* ---------- tàu và phòng ---------- */
+.dock{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.3fr);gap:20px;align-items:start}
+.stage{background:radial-gradient(circle at 50% 40%,#5a4fa8,#231f4d 75%);border:3px solid #5b52a0;border-radius:32px;padding:20px;position:sticky;top:84px}
+.stage>svg{display:block;width:min(260px,70%);margin:0 auto;animation:float 4s ease-in-out infinite alternate}
+.room{position:relative;height:340px;border-radius:24px;overflow:hidden;background:linear-gradient(#8f82dc 0 66%,#c9a27c 66%)}
+.room .pet{position:absolute;left:50%;bottom:8px;width:118px;margin-left:-59px}
+.room .it{position:absolute;line-height:1}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;margin-bottom:18px}
+.good{background:#fff;color:var(--ink);border:4px solid #fff;border-radius:22px;padding:12px 8px;font-weight:800;text-align:center;box-shadow:0 5px 0 #b9b1dc;font-size:15px}
+.good .i{font-size:42px;line-height:1.15;display:block}
+.good .sw{display:block;width:44px;height:44px;border-radius:50%;margin:3px auto 6px;border:3px solid #e4def5}
+.good.use{border-color:var(--mint);background:#ddfaf0}
+.good small{display:block;color:#625c85;font-weight:700}
+
+/* ---------- lớp phủ: bay sang hành tinh mới, nghỉ mắt ---------- */
+.over{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(18,15,42,.96);color:#fff;overflow:auto}
+.over .in{max-width:460px}
+.over .pet{width:150px;margin:0 auto}
+.route{position:relative;height:170px;margin:10px 0 20px}
+.route .ball{position:absolute;right:0;top:20px}
+.route .fly{position:absolute;left:0;bottom:0;width:90px;animation:trip 2.4s ease-in-out forwards}
+.route .fly svg{width:100%;transform:rotate(68deg)}
+@keyframes trip{to{left:calc(100% - 200px);bottom:44px}}
+.count{font-size:64px;font-weight:900;color:var(--sun);font-variant-numeric:tabular-nums}
+
+/* ---------- phụ huynh ---------- */
+.panel{background:#fff;border-radius:24px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h2{margin-top:0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;margin:12px 0}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:14px;font-weight:700}
+.week i{display:block;width:70%;max-width:42px;background:var(--teal);border-radius:8px 8px 0 0;min-height:3px}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ece7f8;padding:12px 0}
+.set select{font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.gate{max-width:420px;margin:30px auto;text-align:center}
+.gate input{width:130px;font:inherit;font-size:26px;text-align:center;padding:8px;border-radius:14px;border:3px solid var(--line);margin:0 10px 0 0}
+
+@media (max-width:700px){
+  body{font-size:17px}
+  .nav a{padding:7px 7px}
+  .stars-pill{font-size:14px;padding:5px 8px}
+  .topbar{gap:4px}
+  .logo{font-size:20px}
+  .deck h1{font-size:26px}.deck .pet{width:104px}.deck .talkbox{min-width:200px}.deck .myship{display:none}
+  .galaxy{grid-template-columns:repeat(2,1fr)}
+  .dock{grid-template-columns:1fr}.stage{position:static}
+  .game{padding:12px;border-radius:24px}
+  .picks{gap:10px}.picks button{min-height:96px;font-size:54px}.picks.words button{font-size:21px;min-height:72px}
+  .rock{font-size:18px;min-width:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+}

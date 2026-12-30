@@ -2,6 +2,13 @@
 
 Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề, ngữ pháp cơ bản và các thì tiếng Anh, có bài tập chấm điểm ngay.
 
+## Giao diện vũ trụ (AstroKids)
+- **Bản đồ sao:** mỗi chủ đề từ vựng là một hành tinh, cứ 5 từ là một ngôi sao. Làm xong nhiệm vụ 6 câu thì sao sáng và nối thành chòm sao; 5 hành tinh mở sẵn, sau đó cứ 3 sao mở thêm một hành tinh.
+- **3 mini-game:** Nghe và chạm, Bắn thiên thạch, Nói cùng Bông (mèo phi hành gia). Trả lời chưa đúng thì được thử lại, không bị trừ điểm.
+- **Bụi sao ✨:** đổi màu tàu, mũ, cánh và đồ trong phòng của Bông.
+- **Phụ huynh:** khóa bằng phép tính, báo cáo 7 ngày, nhắc nghỉ mắt 15 / 20 phút, tắt âm thanh.
+- Mã nguồn: `js/astro.js`, `css/space.css`. Dữ liệu chỉ lưu trên máy (localStorage).
+
 ## Nội dung
 - **Từ vựng:** 27 chủ đề, 870 từ, chia 3 nhóm: chủ đề cơ bản, danh từ theo chủ đề (văn phòng, công việc, thành phố, địa điểm, đời sống ở trường), tính từ theo chủ đề (con người, thành phố, trường học, công việc, đồ vật; có sẵn dạng so sánh) (Trường học, Giao thông & Địa điểm, Hoạt động hằng ngày mỗi chủ đề 50 từ; các chủ đề khác, kể cả Cảm xúc, 30 từ), có phiên âm, nghĩa, hình minh họa, phát âm.
   - Luyện tập: Flashcard, Chọn nghĩa, Nhìn hình chọn từ, Nghe & chọn, Đánh vần, ⌨️ Gõ từ, Ghép cặp (chọn 10 / 20 / 30 câu).
@@ -11,7 +18,7 @@ Web học tiếng Anh cho học sinh tiểu học: từ vựng theo chủ đề,
 - **🧱 Ghép câu:** mỗi bài ngữ pháp và mỗi thì có chế độ sắp xếp từ bị xáo trộn thành câu đúng (tự tạo từ câu ví dụ và bài tập, hơn 800 câu), kèm trang Ghép câu tổng hợp.
 - **Đề ôn HK1 – Tiếng Anh 6:** 4 đề ôn tập (36 câu/đề, bỏ phần nghe) gồm phát âm, trọng âm, biển báo, điền đoạn văn, đọc hiểu, dạng từ, từ điển, viết lại câu; có giải thích từng câu (`js/data-hk1-6.js`).
 - **💬 Hội thoại & Luyện dịch:** 16 hội thoại (128 câu thoại) có Nghe cả đoạn, Shadowing, Đóng vai, Ghi âm giọng mình, ẩn tiếng Anh / tiếng Việt, chỉnh tốc độ và 3 dạng bài tập; 12 đề dịch Việt–Anh, Anh–Việt (100 câu, 4 đoạn văn) (`js/data-dialogues.js`, `js/talk.js`).
-- **Kiểm tra tổng hợp**, chấm sao ⭐, lưu tiến độ trên máy (localStorage), đếm ngày học liên tiếp.
+- **Kiểm tra tổng hợp**, chấm sao ⭐, lưu tiến độ trên máy (localStorage), đếm số ngày đã học.
 
 ## Sửa nội dung
 - Từ vựng: `js/data-vocab.js`, `js/data-vocab-2.js` (danh từ, tính từ theo chủ đề) (mỗi dòng: `từ|phiên âm|nghĩa|emoji|ghi chú`)
