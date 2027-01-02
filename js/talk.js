@@ -72,15 +72,13 @@ const starTag = n => n ? `<span class="starsmall">⭐ ${n}</span>` : "";
 const trCard = t => `<a class="card" href="#/translate/${t.id}">${starTag(P.stars["tr-" + t.id])}<div class="ic">${t.id[0] === "V" ? "🇻🇳" : "🇬🇧"}</div><h3>Đề ${t.id}</h3><p>${esc(t.title)}</p><p><b>${t.items[0][2] ? "2 đoạn văn" : t.items.length + " câu"}</b></p></a>`;
 route(/^\/talk$/, () => {
   app.innerHTML = `<h1>💬 Hội thoại & Luyện dịch</h1>
-  <p class="sub">${DIALOGUES.length} đoạn hội thoại ngắn để nghe, nói đuổi (shadowing), đóng vai và ghi âm. Mỗi ngày luyện một đoạn, khoảng 10 phút.</p>
-  <div class="steps">${STEPS.map(([i, h, p], n) => `<div><b>${i} ${n + 1}. ${h}</b><span>${p}</span></div>`).join("")}</div>
-  <h2>💬 Hội thoại</h2>
-  <div class="grid">${DIALOGUES.map(d => `<a class="card" href="#/talk/${d.id}">${starTag(talkStars(d.id))}<div class="ic">${d.icon}</div><h3>${d.id}. ${esc(d.title)}</h3><p>${esc(d.vi)}</p><p style="font-size:13px;margin-top:4px">🧩 ${esc(d.grammar)}</p></a>`).join("")}</div>
-  <h2>✍️ Dịch Việt sang Anh</h2><div class="grid">${TRANSLATIONS.filter(t => t.id[0] === "V").map(trCard).join("")}</div>
-  <h2>📖 Dịch Anh sang Việt</h2><div class="grid">${TRANSLATIONS.filter(t => t.id[0] === "E").map(trCard).join("")}</div>
-  <h2>🗓️ Lịch học gợi ý (4 tuần)</h2>
+  <p class="sub">Nghe, nói đuổi, đóng vai và ghi âm. Mỗi ngày một đoạn là đủ.</p>
+  <div id="tb"></div>
+  <details class="fold"><summary>🧭 Cách luyện và lịch 4 tuần</summary><div class="steps">${STEPS.map(([i, h, p], n) => `<div><b>${i} ${n + 1}. ${h}</b><span>${p}</span></div>`).join("")}</div>
   <table class="gt"><tr><th>Tuần</th><th>Hội thoại</th><th>Bài dịch</th></tr>
-  <tr><td>1</td><td>1–4</td><td>V1, V2, E1</td></tr><tr><td>2</td><td>5–8</td><td>V3, V4, E2</td></tr><tr><td>3</td><td>9–12</td><td>V5, V6, E3</td></tr><tr><td>4</td><td>13–16</td><td>V7, E4, E5</td></tr></table>`;
+  <tr><td>1</td><td>1–4</td><td>V1, V2, E1</td></tr><tr><td>2</td><td>5–8</td><td>V3, V4, E2</td></tr><tr><td>3</td><td>9–12</td><td>V5, V6, E3</td></tr><tr><td>4</td><td>13–16</td><td>V7, E4, E5</td></tr></table></details>`;
+  segTabs($("#tb"), "talk", [["💬 Hội thoại", () => `<div class="grid">${DIALOGUES.map(d => `<a class="card row" href="#/talk/${d.id}">${starTag(talkStars(d.id))}<div class="ic">${d.icon}</div><div><h3>${d.id}. ${esc(d.title)}</h3><p>${esc(d.vi)}</p></div></a>`).join("")}</div>`],
+    ["✍️ Việt sang Anh", () => `<div class="grid">${TRANSLATIONS.filter(t => t.id[0] === "V").map(trCard).join("")}</div>`], ["📖 Anh sang Việt", () => `<div class="grid">${TRANSLATIONS.filter(t => t.id[0] === "E").map(trCard).join("")}</div>`]]);
 });
 
 /* ---------- trang một hội thoại ---------- */
@@ -203,24 +201,30 @@ function exercises(box, d) {
 const accepted = s => { const m = s.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return m ? [m[1], ...(/^…/.test(m[2]) ? [] : [m[2]])] : [s]; };
 route(/^\/translate\/([VE]\d)$/, id => {
   const n = TRANSLATIONS.findIndex(t => t.id === id), t = TRANSLATIONS[n]; if (!t) return notFound();
-  const toEn = id[0] === "V", para = !!t.items[0][2], next = TRANSLATIONS[n + 1];
+  const toEn = id[0] === "V", next = TRANSLATIONS[n + 1];
   app.innerHTML = `<div class="crumb"><a href="#/talk">💬 Hội thoại & Luyện dịch</a> › Đề ${id}</div><h1>${toEn ? "✍️" : "📖"} Đề ${id}. ${esc(t.title)}</h1>
-  <p class="sub">${toEn ? "Dịch sang tiếng Anh. Từ trong ngoặc là gợi ý." : "Dịch sang tiếng Việt."} Một câu có thể có nhiều cách dịch đúng, nên khi khác đáp án mẫu, em so sánh rồi tự chấm (hoặc nhờ người lớn).</p><div id="ex"></div>`;
-  const box = $("#ex"); let i = 0, score = 0; const again = [];
+  <p class="sub">${toEn ? "Dịch sang tiếng Anh. Từ trong ngoặc là gợi ý." : "Dịch sang tiếng Việt."} Nếu em dịch khác đáp án mẫu, em so sánh rồi tự chấm nhé.</p><div id="ex"></div>`;
+  runTranslate($("#ex"), t.items.map(([src, key, head]) => ({ src, key, head, toEn, para: !!head })), { key: "tr-" + id, retry: "#/translate/" + id, back: "#/talk", more: next ? `<p><a class="btn ghost" href="#/translate/${next.id}">Đề ${next.id}</a></p>` : "" });
+});
+// so bản dịch tiếng Việt: bỏ qua dấu câu, hoa thường và cách xưng hô (mình / em / tôi / tớ)
+const viNorm = s => norm(s).replace(/["“”:;()…]/g, "").split(" ").map(w => ["tôi", "em", "tớ", "mình"].includes(w) ? "mình" : w).join(" ").replace(/chúng (mình|ta)/g, "chúng mình").trim();
+/* items: {src, key, toEn, head?, para?, hint?} */
+function runTranslate(box, items, opt) {
+  let i = 0, score = 0; const again = [];
   const q = () => {
-    const [src, key, head] = t.items[i];
-    box.innerHTML = `<div class="ex"><div class="ex-top"><span>${para ? "Đoạn" : "Câu"} ${i + 1} / ${t.items.length}</span><span>✅ ${score}</span></div>
-      <div class="progress"><i style="width:${i / t.items.length * 100}%"></i></div>
-      ${head ? `<div class="sec">${esc(head)}</div>` : ""}<div class="q q-sm"><span>${esc(src)}</span>${toEn ? "" : spk(src)}</div>
+    const { src, key, head, toEn, para, hint } = items[i];
+    box.innerHTML = `<div class="ex"><div class="ex-top"><span>${para ? "Đoạn" : "Câu"} ${i + 1} / ${items.length}</span><span>✅ ${score}</span></div>
+      <div class="progress"><i style="width:${i / items.length * 100}%"></i></div>
+      ${head ? `<div class="sec">${esc(head)}</div>` : ""}<div class="q q-sm"><span>${esc(src)}</span>${toEn ? "" : spk(src)}</div>${hint ? `<p class="hintw">💡 Dùng từ: <b>${esc(hint)}</b></p>` : ""}
       <textarea id="tr" class="tr" rows="${para ? 7 : 2}" spellcheck="false" placeholder="${toEn ? "Gõ câu tiếng Anh…" : "Gõ câu tiếng Việt…"}"></textarea>
       <div class="feedback" id="fb"></div><div class="ex-foot" id="ft" style="gap:10px;flex-wrap:wrap"><button class="btn blue" id="chk">Kiểm tra</button></div></div>`;
     const ta = $("#tr", box), fb = $("#fb", box), ft = $("#ft", box); setTimeout(() => ta.focus(), 50);
-    const go = pts => { score += pts; if (pts < 1) again.push(t.items[i]); i++; i < t.items.length ? q() : end(); };
+    const go = pts => { score += pts; if (pts < 1) again.push(items[i]); i++; i < items.length ? q() : end(); };
     const check = () => {
       const mine = ta.value.trim(); if (!mine) return toast("Em viết câu dịch trước nhé ✍️");
       ta.disabled = true;
-      if (toEn && accepted(key).some(a => ansNorm(a) === ansNorm(mine))) {
-        beep(true); fb.className = "feedback ok"; fb.innerHTML = `🎉 Đúng rồi! ${spk(accepted(key)[0])}`;
+      if (toEn ? accepted(key).some(a => ansNorm(a) === ansNorm(mine)) : viNorm(key) === viNorm(mine)) {
+        beep(true); fb.className = "feedback ok"; fb.innerHTML = `🎉 Đúng rồi! ${spk(toEn ? accepted(key)[0] : src)}`;
         ft.innerHTML = `<button class="btn" id="nx">Tiếp tục ➡️</button>`; $("#nx", ft).onclick = () => go(1); setTimeout(() => { const b = $("#nx", ft); if (b) b.focus(); }, 200); return;
       }
       // tô các từ trong đáp án mẫu mà em chưa dùng
@@ -234,12 +238,12 @@ route(/^\/translate\/([VE]\d)$/, id => {
     $("#chk", box).onclick = check; if (!para) ta.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
   };
   const end = () => {
-    const pct = Math.round(score / t.items.length * 100), st = recordScore("tr-" + id, pct); updateStars(); if (st === 3) confetti();
-    box.innerHTML = `<div class="ex">${resultHTML(pct, st, `Được ${score}/${t.items.length} điểm`, "#/translate/" + id, "#/talk")}
-      ${again.length ? `<h3>📌 Xem lại</h3><ul>${again.map(([s, k]) => `<li>${esc(s)}<br><b>${esc(k)}</b></li>`).join("")}</ul>` : ""}
-      ${next ? `<p><a class="btn ghost" href="#/translate/${next.id}">Đề ${next.id} ➡️</a></p>` : ""}</div>`;
+    const pct = Math.round(score / items.length * 100), st = recordScore(opt.key, pct); updateStars(); if (st === 3) confetti();
+    box.innerHTML = `<div class="ex">${resultHTML(pct, st, `Được ${score}/${items.length} điểm`, opt.retry, opt.back)}
+      ${again.length ? `<h3>📌 Xem lại</h3><ul>${again.map(x => `<li>${esc(x.src)}<br><b>${esc(x.key)}</b></li>`).join("")}</ul>` : ""}
+      ${opt.more || ""}</div>`;
   };
   q();
-});
-window.__talk = { toggleRec, stopRec, clips, orderItems, gapItems, replyItems, accepted };
+}
+window.__talk = { runTranslate, viNorm, toggleRec, stopRec, clips, orderItems, gapItems, replyItems, accepted };
 })();

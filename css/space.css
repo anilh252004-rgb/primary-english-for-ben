@@ -207,3 +207,68 @@ a.zcard:hover{transform:translateY(-3px);border-color:var(--sun)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
 }
+
+/* ===== Bản gọn: tab chọn nhóm, ô trò chơi, bộ thẻ, flashcard vuốt, hộp quà ===== */
+.center{justify-content:center;text-align:center}
+.seg{display:flex;gap:4px;background:var(--night);border-radius:999px;padding:5px;margin:14px 0 18px;overflow-x:auto;scrollbar-width:none;max-width:max-content}
+.seg button,.seg a{flex:none;border:0;background:none;color:#d9d2f7;border-radius:999px;padding:9px 18px;min-height:44px;font:800 17px/1.4 "Baloo 2","Nunito",sans-serif;text-decoration:none;white-space:nowrap}
+.seg [aria-selected=true],.seg [aria-current]{background:var(--sun);color:var(--ink)}
+.search{width:100%;max-width:520px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:24px 14px;margin:8px 0 28px}
+.topic{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;gap:5px}
+.topic .ball{width:96px;height:96px;font-size:46px}.topic:hover .ball{transform:scale(1.07) rotate(-4deg)}
+.topic b{font:800 18px/1.2 "Baloo 2","Nunito",sans-serif;margin-top:6px}.topic small{color:#ddd6fa;font-size:14px}
+.topic .bar{width:84px;height:7px;margin:2px 0 0;background:#4a4285}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 24px}
+.tile2{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;background:#3d3670;color:#fff;border:2px solid #5b52a0;border-radius:18px;padding:11px 13px;text-decoration:none;min-height:66px}
+.tile2:hover{border-color:var(--sun)}.tile2:active{transform:scale(.97)}
+.tile2 .ti{font-size:32px;grid-row:1/4;line-height:1}.tile2 b{font:800 17px/1.2 "Baloo 2","Nunito",sans-serif}.tile2 small{color:#ddd6fa;font-size:13.5px;line-height:1.25}.tile2 small:empty{display:none}.tstar{font-size:12px;line-height:1.2}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:20px 18px;margin:20px 0 26px}
+.deck2{position:relative;background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;box-shadow:5px 5px 0 -1px #cfc6f2,10px 10px 0 -2px #9d94d6;transition:transform .15s}
+.deck2:hover{transform:translate(-2px,-3px) rotate(-1deg)}
+.deck2 .pics{display:flex;gap:6px;font-size:34px;line-height:1.2}.deck2 .pics i{font-style:normal}
+.deck2 b{font:800 20px/1.2 "Baloo 2","Nunito",sans-serif}.deck2 small{color:#625c85;font-size:14.5px}
+.deck2.done{background:#ddfaf0}.deck2.next{outline:4px solid var(--sun)}
+.fold{background:rgba(23,20,51,.55);border-radius:20px;padding:4px 16px;margin:16px 0}
+.fold summary{cursor:pointer;padding:12px 0;font-weight:800;min-height:44px}.fold[open]{padding-bottom:16px}
+.lesson .fold{background:#f3effd}
+.qn{display:flex;gap:10px;align-items:center;font-weight:800;margin:16px 0}.qn select{padding:8px 12px;border-radius:12px;font:inherit;border:2px solid #b9b1dc}
+.flash{position:relative;height:340px;touch-action:pan-y;user-select:none}
+.flash .under{position:absolute;inset:0;border-radius:26px;background:#cfc6f2;transform:translate(9px,9px) rotate(1.6deg)}
+.flash .face{padding:18px 20px 34px}.flash .back{gap:8px}.flash .back .vi{font-size:32px;color:#b3204a;line-height:1.2}.flash .note{font-size:15px;color:#625c85;text-align:center}
+.flash .eg{font-size:18px;line-height:1.45;text-align:center;border-top:2px dashed #cfc6f2;padding-top:10px}.flash .eg:empty{display:none}.flash .eg .speak{width:38px;height:38px;font-size:17px;vertical-align:middle}
+.pips{display:flex;gap:6px}.pips i{width:22px;height:8px;border-radius:9px;background:#5b52a0}.pips i.on{background:var(--sun)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:620px;margin:0 auto}
+.mem button{position:relative;height:118px;border:0;background:none;padding:0;transform-style:preserve-3d;transition:transform .35s}
+.mem span{position:absolute;inset:0;display:grid;place-items:center;border-radius:18px;backface-visibility:hidden;font-size:50px;overflow-wrap:anywhere}
+.mem .bk{background:#3d3670;border:3px solid #5b52a0;font-size:34px}.mem .ft{background:#fff;color:var(--ink);transform:rotateY(180deg)}.mem .txt{font:800 20px/1.15 "Baloo 2","Nunito",sans-serif;padding:6px;text-align:center}
+.mem .up{transform:rotateY(180deg)}.mem .ok .ft{background:#bff3de}
+.race{display:grid;grid-template-columns:84px 1fr;gap:18px;max-width:760px;margin:0 auto}
+.tower{position:relative;min-height:430px;border-radius:44px;background:linear-gradient(#0e0c26,#3d3670)}.moon{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:46px}
+.rk{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:44px;transition:bottom .5s cubic-bezier(.2,.8,.3,1)}.rk{rotate:-45deg}
+.rbox{align-self:center}.picks.one{grid-template-columns:1fr}.count2{font:800 34px/1 "Baloo 2","Nunito",sans-serif;text-align:center;color:var(--sun)}
+.quest{display:flex;gap:14px;align-items:stretch;margin:18px 0 8px}
+.qs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qs a{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:20px;padding:12px 14px;text-decoration:none;line-height:1.2}.qs span{font-size:32px}.qs a.ok{background:#bff3de}
+.gift{display:flex;align-items:center;gap:10px;border:3px dashed var(--sun);border-radius:20px;padding:8px 16px;background:none;color:#fff;text-decoration:none;max-width:220px;line-height:1.2;font-size:16px}.gift span{font-size:42px;line-height:1}
+.gift.ready{background:var(--sun);color:var(--ink);border-style:solid}.gift.ready span{animation:wig .7s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.sticker{display:grid;place-items:center;height:96px;font-size:56px;background:#fff;border-radius:26px}.sticker.no{background:none;border:3px dashed #5b52a0;color:#9d94d6;font-size:32px}.sticker.big{width:170px;height:170px;font-size:110px;margin:0 auto 10px;border:6px solid var(--sun)}
+.card.row{display:flex;gap:14px;align-items:center}.card.row .ic{font-size:40px}.card.row h3{margin:0;font-size:19px}
+.hintw{margin:0 0 10px}.checks{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.q .mean{font-size:17px;color:#625c85}
+@media (max-width:700px){
+  .topbar{justify-content:space-between}.logo span{display:inline;font-size:18px}.logo b{display:none}
+  .topbar .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:var(--night);border-top:2px solid #4a4285;justify-content:space-around;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+  .topbar .nav a{display:flex;flex-direction:column;align-items:center;font-size:21px;line-height:1.15;padding:5px 8px;border-radius:14px;flex:1}.topbar .nav a span{display:block;font-size:12px}
+  body{padding-bottom:74px}#toast{bottom:92px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}.decks{grid-template-columns:1fr 1fr;gap:18px 16px}.deck2{padding:12px}.deck2 .pics{font-size:27px}
+  .topics{grid-template-columns:repeat(3,1fr);gap:18px 8px}.topic .ball{width:78px;height:78px;font-size:38px}.topic b{font-size:15.5px}
+  .quest{flex-direction:column}.qs a{flex-direction:column;text-align:center;gap:4px;padding:10px 6px;font-size:15px}.gift{max-width:none;justify-content:center}
+  .mem{grid-template-columns:repeat(3,1fr);gap:9px}.mem button{height:96px}.mem .txt{font-size:16px}
+  .race{grid-template-columns:54px 1fr;gap:12px}.tower{min-height:380px}.rk{font-size:32px}.moon{font-size:34px}
+  .seg button,.seg a{padding:8px 14px;font-size:16px}
+}
+
+@font-face{font-family:"Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
+.pic,.ic,.ti,.pics i,.mem span,.ask,.picks button,.learnt span,.opt,.mcard,.notice,.hintw{font-family:"Flags","Baloo 2","Nunito","Segoe UI",sans-serif}

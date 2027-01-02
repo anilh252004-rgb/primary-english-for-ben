@@ -28,7 +28,7 @@ function addDust(n, from) {
 }
 // bài tập cũ (từ vựng, ngữ pháp, hội thoại…) cũng được thưởng bụi sao
 const oldRecord = recordScore;
-recordScore = function (key, pct) { const st = oldRecord(key, pct), n = Math.round(pct / 10); log().ex++; addDust(n); return st; };
+recordScore = function (key, pct) { const st = oldRecord(key, pct), n = Math.round(pct / 10), L = log(); L.ex++; if (!key.startsWith("f-")) L.game = (L.game || 0) + 1; addDust(n); return st; };
 
 /* ---------- hình vẽ: thú cưng Bông và tàu vũ trụ ---------- */
 const petSVG = (mood = "smile") => {
@@ -71,11 +71,27 @@ const size = t => Math.ceil(t.words.length / 5);
 const isLit = (t, n) => !!P.stars[`m-${t.id}-${n}`];
 const lit = t => Array.from({ length: size(t) }, (_, n) => isLit(t, n)).filter(Boolean).length;
 const allLit = () => PLANETS.reduce((a, t) => a + lit(t), 0);
-const need = t => Math.max(0, PLANETS.indexOf(t) - FIRST.length + 1) * 3; // 5 hành tinh đầu mở sẵn, sau đó cứ 3 sao mở thêm 1
+const need = t => t.group === "new" ? 0 : Math.max(0, PLANETS.indexOf(t) - FIRST.length + 1) * 3; // 5 hành tinh đầu mở sẵn, sau đó cứ 3 sao mở thêm 1
 const open = t => allLit() >= need(t) || lit(t) > 0;
 const nextStar = t => { for (let n = 0; n < size(t); n++) if (!isLit(t, n)) return n; return -1; };
 const ball = t => `<span class="ball" style="--c:${t.color}">${t.icon}</span>`;
 
+/* ---------- 3 việc hôm nay và hộp quà sticker ---------- */
+const STICKERS = [..."🦄🐲🦖🦕🦩🦚🦜🐳🐬🦈🐙🦋🐞🦔🦥🦦🐼🦊🦁🐯🐨🐸🐧🦉🌈🌋🎠🎡🎢🛸🤖👾🧜🧚🧞🦸"];
+const firstUndone = () => { const t = TOPICS.find(t => learnedCount(t.id) && learnedCount(t.id) < t.words.length) || TOPICS[0]; return [t, t.words.findIndex(w => !(P.learned[t.id] || []).includes(w.en)) / 10 + 1 | 0]; };
+const quests = () => { const L = log(), [t, d] = firstUndone(), m = PLANETS.find(t => open(t) && nextStar(t) >= 0) || PLANETS[0];
+  return [["🃏", "Học 1 bộ thẻ", L.deck, `#/vocab/${t.id}/flash/${d || 1}`], ["🚀", "Bay 1 nhiệm vụ", L.mission, `#/mission/${m.id}/${Math.max(0, nextStar(m))}`], ["🎮", "Chơi 1 trò", L.game, `#/vocab/${t.id}/memory`]]; };
+const questHTML = () => { const q = quests(), n = q.filter(x => x[2]).length, L = log();
+  return `<section class="quest"><div class="qs">${q.map(([i, name, ok, h]) => `<a href="${h}" class="${ok ? "ok" : ""}"><span>${ok ? "✅" : i}</span><b>${name}</b></a>`).join("")}</div>
+    ${n === 3 && !L.gift ? `<button class="gift ready" id="gift"><span>🎁</span><b>Mở quà!</b></button>` : `<a class="gift" href="#/album"><span>${L.gift ? "📔" : "🎁"}</span><b>${L.gift ? "Xem bộ sưu tập" : `Còn ${3 - n} việc để mở quà`}</b></a>`}</section>`; };
+function openGift() {
+  const L = log(); if (L.gift) return; A.stick = A.stick || [];
+  const left = STICKERS.filter(x => !A.stick.includes(x)), x = pick(left.length ? left : STICKERS, 1)[0]; L.gift = 1; if (left.length) A.stick.push(x); addDust(20); save(); confetti(); chime([523, 659, 784, 1047]);
+  const o = overlay(`<div class="sticker big">${x}</div><h1>${left.length ? "Sticker mới của em!" : "Em đã có đủ sticker rồi!"}</h1><p>Em nhận thêm 20 ✨ Bụi sao. Mai quay lại mở hộp quà khác nhé.</p><div class="modes center"><a class="btn" href="#/album">Dán vào bộ sưu tập</a></div>`);
+  $("a", o).onclick = () => o.remove(); $("a", o).focus();
+}
+route(/^\/album$/, () => { const have = A.stick || [];
+  app.innerHTML = `<div class="crumb"><a href="#/">🌌 Bản đồ sao</a> › Bộ sưu tập</div><h1>📔 Bộ sưu tập sticker</h1><p class="sub">Em có ${have.length}/${STICKERS.length} sticker. Mỗi ngày làm đủ 3 việc để mở một hộp quà.</p><div class="album">${STICKERS.map(x => have.includes(x) ? `<span class="sticker">${x}</span>` : `<span class="sticker no" aria-label="Chưa có">?</span>`).join("")}</div>`; });
 let restLeft = () => A.rest ? Math.max(1, Math.ceil((A.rest * 60 - sess) / 60)) : 0;
 routes.unshift([/^\/$/, () => {
   const now = PLANETS.find(t => open(t) && nextStar(t) >= 0 && lit(t) > 0) || PLANETS.find(t => open(t) && nextStar(t) >= 0);
@@ -83,16 +99,15 @@ routes.unshift([/^\/$/, () => {
   app.innerHTML = `<section class="deck"><div class="pet">${petSVG()}</div>
     <div class="talkbox"><h1>Chào phi hành gia Ben!</h1><p>Mình là Bông. ${allLit() ? `Em đã thắp sáng <b>${allLit()} ngôi sao</b> rồi đó.` : "Mỗi nhiệm vụ xong là một ngôi sao sáng lên."}</p>
       <div class="chips">${now ? `<a class="btn" href="#/mission/${now.id}/${nextStar(now)}">🚀 Bay tới ${esc(now.vi)}</a>` : ""}</div>
-      <div class="chips"><a class="chip" href="#/ship">🛠️ Tàu và phòng</a><button class="chip" id="eye">👀 ${A.rest ? `Nghỉ mắt sau ${restLeft()} phút` : "Nghỉ mắt ngay"}</button><a class="chip" href="#/parent">👨‍👩‍👧 Phụ huynh</a></div></div>
+      <div class="chips"><a class="chip" href="#/ship">🛠️ Tàu và phòng</a><a class="chip" href="#/album">📔 Sticker</a><button class="chip" id="eye">👀 ${A.rest ? `Nghỉ mắt sau ${restLeft()} phút` : "Nghỉ mắt ngay"}</button><a class="chip" href="#/parent">👨‍👩‍👧 Phụ huynh</a></div></div>
     <a class="myship" href="#/ship" aria-label="Nâng cấp tàu">${shipSVG()}</a></section>
-  <h2>🌌 12 chòm sao hoàng đạo</h2>
-  ${locked ? `<p class="sub">Thắp thêm ${need(locked) - allLit()} ngôi sao để bay tới ${signOf(locked) ? "chòm sao " + signOf(locked).vi : "hành tinh " + esc(locked.vi)}.</p>` : ""}
-  <div class="zmap">${PLANETS.filter(t => signOf(t) && !signOf(t).half).map(zCard).join("")}</div>
-  <h2>🐾 ${MY_STARS.length} chòm sao linh vật</h2>
-  <div class="zmap">${PLANETS.filter(t => signOf(t) && signOf(t).half).map(zCard).join("")}</div>
-  <h2>🛰️ Trạm luyện tập</h2>
-  <div class="grid">${[["vocab", "📚", "Từ vựng", `${TOPICS.length} chủ đề, học tự do`], ["grammar", "🧩", "Ngữ pháp", `${GRAMMAR.length} bài`], ["tenses", "⏰", "Các thì", "12 thì và be going to"], ["talk", "💬", "Hội thoại", `${DIALOGUES.length} đoạn nói và luyện dịch`], ["test", "🏆", "Kiểm tra", "Bài tổng hợp và đề HK1"], ["progress", "📈", "Tiến độ", `${P.days.length} ngày đã học`]]
-    .map(([h, i, n, p]) => `<a class="card" href="#/${h}"><div class="ic">${i}</div><h3>${n}</h3><p>${p}</p></a>`).join("")}</div>`;
+  ${questHTML()}
+  <h2>🌌 Bản đồ sao</h2><div id="maps"></div>`;
+  const hint = locked ? `<p class="sub">Thắp thêm ${need(locked) - allLit()} ngôi sao để mở ${signOf(locked) ? "chòm sao " + signOf(locked).vi : esc(locked.vi)}.</p>` : "";
+  const sky = f => `<div class="zmap">${PLANETS.filter(t => signOf(t) && f(signOf(t))).map(zCard).join("")}</div>`;
+  segTabs($("#maps"), "map", [["🪐 Hành tinh mới", () => `<div class="galaxy">${PLANETS.filter(t => !signOf(t)).map(t => `<a class="planet ${lit(t) === size(t) ? "full" : ""}" href="#/planet/${t.id}">${ball(t)}<b>${esc(t.vi)}</b><small>⭐ ${lit(t)}/${size(t)}</small></a>`).join("")}</div>`],
+    ["♈ Hoàng đạo", () => hint + sky(z => !z.half)], ["🐾 Linh vật", () => hint + sky(z => z.half)]]);
+  const gift = $("#gift"); if (gift) gift.onclick = openGift;
   $("#eye").onclick = () => showRest();
 }]);
 
@@ -160,14 +175,14 @@ route(/^\/planet\/([\w-]+)$/, id => {
   ${g.lead.map((i, n) => { const [x, y] = g.p[i], R = g.R, on = isLit(t, n), can = on || n === nx, s = `<g class="${on ? "on" : ""} ${n === nx ? "next" : ""} ${n === fresh ? "new" : ""}"><circle cx="${x}" cy="${y}" r="${R + 3}" fill="transparent"/><path class="st" d="${starPath(x, y, R)}" stroke-linejoin="round"/><text x="${x}" y="${y + (R > 30 ? 7 : 5.5)}" font-size="${R > 30 ? 19 : 15}" fill="${can ? "#2E294E" : "#fff"}">${n + 1}</text></g>`;
     return can ? `<a href="#/mission/${id}/${n}" aria-label="Nhiệm vụ ${n + 1}${on ? ", đã sáng" : ""}">${s}</a>` : s; }).join("")}</svg>
   ${z && !z.half ? greet(buddyOf(z), nx < 0 ? `Mình là <b>${esc(buddyOf(z).vi)}</b>. Cảm ơn em đã thắp sáng cả chòm sao!` : `Mình là <b>${esc(buddyOf(z).vi)}</b>. Thắp thêm ${size(t) - lit(t)} ngôi sao nữa giúp mình nhé!`) : ""}
-  <div class="modes" style="justify-content:center;margin-top:22px">${nx >= 0 ? `<a class="btn" href="#/mission/${id}/${nx}">🚀 Nhiệm vụ ${nx + 1}</a>` : ""}<a class="btn ghost" href="#/vocab/${id}">📚 Xem từ vựng</a></div>`;
+  <div class="modes" style="justify-content:center;margin-top:22px">${nx >= 0 ? `<a class="btn" href="#/mission/${id}/${nx}">🚀 Nhiệm vụ ${nx + 1}</a>` : ""}<a class="btn ghost" href="#/vocab/${id}">🃏 Học flashcard</a></div>`;
   if (fresh >= 0) { setTimeout(() => chime([659, 784, 988, 1175]), 900); if (nx < 0) setTimeout(confetti, 1200); }
   if (unlocked) { const u = unlocked; unlocked = null; const at = location.hash; setTimeout(() => location.hash === at && flight(u), fresh >= 0 ? 2600 : 300); }
 });
 /* ---------- 4 bạn linh vật đón bé ở các trang học ---------- */
 const HELLO = {
   grammar: ["Hi! I'm Mit!", "Mình là <b>Vịt Mít</b>. Em chọn một bài, đọc ví dụ rồi làm bài tập cùng mình nhé!"],
-  tenses: ["Hello! I'm Snowy!", "Mình là <b>Gấu Tuyết</b>. Em học thì hiện tại đơn trước, rồi tới các thì khác nhé!"],
+  tenses: ["Hello! I'm Snowy!", "Mình là <b>Gấu Tuyết</b>. Em học thì hiện tại đơn trước nhé!"],
   talk: ["Hi! I'm Candy!", "Mình là <b>Cún Kẹo</b>. Em nghe trước, rồi nói theo mình thật to nào!"],
   test: ["Hello! I'm Dreamy!", "Mình là <b>Bướm Mơ</b>. Cứ bình tĩnh làm từng câu, sai thì mình học lại!"] };
 FRIENDS.forEach(m => {
@@ -318,5 +333,5 @@ route(/^\/parent$/, () => {
   $("#sRest").onchange = e => { A.rest = +e.target.value; sess = 0; save(); toast("Đã lưu"); }; $("#sMute").onchange = e => { A.mute = !!e.target.value; save(); toast("Đã lưu"); };
   $("#sTry").onclick = showRest; $("#sReset").onclick = () => { if (confirm("Xóa hết tiến độ học? Không khôi phục được.")) { localStorage.removeItem(KEY); location.reload(); } };
 });
-window.__astro = { layout, signOf, A, PLANETS, size, lit, open, need, tick, showRest, setSess: v => sess = v };
+window.__astro = { didDeck: () => { const L = log(); L.deck = (L.deck || 0) + 1; save(); }, layout, signOf, A, PLANETS, size, lit, open, need, tick, showRest, setSess: v => sess = v };
 })();

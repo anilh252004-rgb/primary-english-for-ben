@@ -14,11 +14,6 @@ const P = Object.assign({ learned: {}, best: {}, stars: {}, days: [] }, JSON.par
 function save() { localStorage.setItem(KEY, JSON.stringify(P)); updateStars(); }
 function today() { return new Date().toISOString().slice(0, 10); }
 function markDay() { if (!P.days.includes(today())) { P.days.push(today()); save(); } }
-function streak() {
-  let n = 0, d = new Date();
-  while (P.days.includes(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
 const totalStars = () => Object.values(P.stars).reduce((a, b) => a + b, 0);
 function updateStars() { $("#starCount").textContent = totalStars(); }
 function learnedCount(tid) { return (P.learned[tid] || []).length; }
@@ -88,61 +83,20 @@ function render() {
   speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
   const h = location.hash.slice(1) || "/";
   for (const [re, fn] of routes) { const m = h.match(re); if (m) { fn(...m.slice(1)); break; } }
-  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", h.startsWith("/" + a.dataset.nav) || (a.dataset.nav === "talk" && h.startsWith("/translate")) || (a.dataset.nav === "tenses" && h.startsWith("/tense")) || (a.dataset.nav === "tenses" && h.startsWith("/irregular"))));
+  const sec = /^\/(tense|irregular)/.test(h) ? "grammar" : /^\/translate/.test(h) ? "talk" : /^\/(trans|make|write)\//.test(h) ? "vocab" : /^\/($|planet|mission)/.test(h) ? "map" : h.split("/")[1];
+  document.querySelectorAll("[data-nav]").forEach(a => { const on = a.dataset.nav === sec; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", render);
 
-/* ---------- trang chủ ---------- */
-route(/^\/$/, () => {
-  const totalWords = TOPICS.reduce((a, t) => a + t.words.length, 0);
-  const learned = TOPICS.reduce((a, t) => a + learnedCount(t.id), 0);
-  app.innerHTML = `
-  <section class="hero">
-    <div class="owl">🦉</div>
-    <div style="flex:1;min-width:240px">
-      <h1>Hello Ben! Let's learn English!</h1>
-      <p>Học từ vựng theo chủ đề, ngữ pháp cơ bản và các thì tiếng Anh — vừa học vừa chơi 🎮</p>
-    </div>
-  </section>
-  <div class="statrow">
-    <div class="stat"><b>${learned}/${totalWords}</b><span>Từ đã thuộc</span></div>
-    <div class="stat"><b>${totalStars()}</b><span>Ngôi sao ⭐</span></div>
-    <div class="stat"><b>${streak()} 🔥</b><span>Ngày học liên tiếp</span></div>
-    <div class="stat"><b>${TOPICS.length}</b><span>Chủ đề từ vựng</span></div>
-  </div>
-  <div class="grid big3">
-    <a class="card" href="#/vocab"><div class="ic">📚</div><h3>Từ vựng</h3><p>${TOPICS.length} chủ đề · ${totalWords} từ · flashcard, nghe, đánh vần, ghép cặp</p></a>
-    <a class="card" href="#/grammar"><div class="ic">🧩</div><h3>Ngữ pháp cơ bản</h3><p>${GRAMMAR.length} bài: to be, a/an, số nhiều, can, giới từ…</p></a>
-    <a class="card" href="#/tenses"><div class="ic">⏰</div><h3>Các thì tiếng Anh</h3><p>12 thì + "be going to": công thức, dấu hiệu, ví dụ và bài tập</p></a>
-    <a class="card" href="#/talk"><div class="ic">💬</div><h3>Hội thoại & Luyện dịch</h3><p>${DIALOGUES.length} hội thoại: nghe, shadowing, đóng vai, ghi âm · ${TRANSLATIONS.length} đề dịch</p></a>
-    <a class="card" href="#/test"><div class="ic">🏆</div><h3>Kiểm tra tổng hợp</h3><p>Làm bài ngẫu nhiên để ôn tập và nhận sao</p></a>
-  </div>
-  <h2>🌟 Học tiếp nào</h2>
-  <div class="grid">${TOPICS.slice(0, 4).map(topicCard).join("")}</div>`;
-});
-
-/* ---------- từ vựng ---------- */
-function topicCard(t) {
-  const n = learnedCount(t.id), pct = Math.round(n / t.words.length * 100);
-  const st = Math.max(...["mean", "word", "listen", "spell", "type", "match"].map(m => P.stars[`v-${t.id}-${m}`] || 0));
-  return `<a class="card" href="#/vocab/${t.id}" style="border-top:8px solid ${t.color}">
-    ${st ? `<span class="starsmall">${"⭐".repeat(st)}</span>` : ""}
-    <div class="ic">${t.icon}</div><h3>${t.vi}</h3><p>${t.name} · ${t.words.length} từ</p>
-    <div class="bar"><i style="width:${pct}%"></i></div><p style="font-size:13px;margin-top:4px">Đã thuộc ${n}/${t.words.length}</p></a>`;
+// thanh chọn nhóm: chỉ hiện một nhóm mỗi lúc, nhớ nhóm vừa xem trong phiên
+function segTabs(box, name, tabs) {
+  let on = Math.min(+(sessionStorage.getItem("seg-" + name) || 0), tabs.length - 1);
+  const draw = () => { box.innerHTML = `<div class="seg" role="tablist">${tabs.map(([h], i) => `<button role="tab" aria-selected="${i === on}">${h}</button>`).join("")}</div>${tabs[on][1]()}`;
+    box.querySelectorAll(".seg button").forEach((b, i) => b.onclick = () => { on = i; sessionStorage.setItem("seg-" + name, i); draw(); }); };
+  draw();
 }
-route(/^\/vocab$/, () => {
-  app.innerHTML = `<h1>📚 Từ vựng theo chủ đề</h1><p class="sub">Chọn một chủ đề để học. Mỗi chủ đề có 30–50 từ kèm phiên âm, hình minh họa và trò chơi luyện tập. Mỗi tính từ có sẵn dạng so sánh hơn và so sánh nhất.</p>
-  <input class="search" id="q" placeholder="🔍 Tìm từ (tiếng Anh hoặc tiếng Việt)…"><div id="sr"></div>
-  ${[["", "🌈 Chủ đề cơ bản"], ["noun", "📦 Danh từ theo chủ đề"], ["adj", "✨ Tính từ theo chủ đề"]].map(([k, h]) => `<h2>${h}</h2><div class="grid">${TOPICS.filter(t => (t.group || "") === k).map(topicCard).join("")}</div>`).join("")}`;
-  $("#q").addEventListener("input", e => {
-    const q = norm(e.target.value);
-    if (q.length < 2) return $("#sr").innerHTML = "";
-    const hits = [];
-    TOPICS.forEach(t => t.words.forEach(w => { if (norm(w.en).includes(q) || norm(w.vi).includes(q)) hits.push([t, w]); }));
-    $("#sr").innerHTML = `<div class="words" style="margin-top:12px">${hits.slice(0, 24).map(([t, w]) => wordCard(t, w)).join("") || "<p>Không tìm thấy từ nào.</p>"}</div>`;
-  });
-});
+const gramSwitch = on => `<div class="seg big"><a href="#/grammar" ${on ? "" : 'aria-current="page"'}>🧩 Ngữ pháp</a><a href="#/tenses" ${on ? 'aria-current="page"' : ""}>⏰ Các thì</a></div>`;
 function wordCard(t, w) {
   const on = (P.learned[t.id] || []).includes(w.en);
   return `<div class="word ${on ? "learned" : ""}">
@@ -151,77 +105,18 @@ function wordCard(t, w) {
     ${spk(w.en)}<button class="chk" data-learn="${t.id}|${esc(w.en)}" title="Đánh dấu đã thuộc">✅</button></div>`;
 }
 const getTopic = id => TOPICS.find(t => t.id === id);
-route(/^\/vocab\/([\w-]+)$/, id => {
-  const t = getTopic(id); if (!t) return notFound();
-  app.innerHTML = `<div class="crumb"><a href="#/vocab">📚 Từ vựng</a> › ${t.vi}</div>
-  <h1>${t.icon} ${t.vi} <span style="color:var(--muted);font-size:22px">· ${t.name}</span></h1>
-  <p class="sub">Bấm 🔊 để nghe, bấm ✅ khi đã thuộc từ. Sau đó chọn một trò chơi để luyện tập.</p>
-  <div class="modes">
-    <a class="btn" href="#/vocab/${id}/flash">🃏 Flashcard</a>
-    <span style="align-self:center;font-weight:800">Số câu:</span>${[10, 20, 30].map(n => `<button class="btn small ${qCount() === n ? "blue" : "ghost"}" data-qn="${n}">${n}</button>`).join("")}
-  </div><div class="modes">
-    <a class="btn blue" href="#/vocab/${id}/quiz/mean">📝 Chọn nghĩa</a>
-    <a class="btn blue" href="#/vocab/${id}/quiz/word">🖼️ Nhìn hình chọn từ</a>
-    <a class="btn green" href="#/vocab/${id}/quiz/listen">🎧 Nghe & chọn</a>
-    <a class="btn green" href="#/vocab/${id}/quiz/spell">🔤 Đánh vần</a>
-    <a class="btn" href="#/vocab/${id}/quiz/type">⌨️ Gõ từ</a>
-    <a class="btn ghost" href="#/vocab/${id}/match">🧠 Ghép cặp</a>
-  </div>
-  <div class="words" id="wl">${t.words.map(w => wordCard(t, w)).join("")}</div>`;
-  app.querySelectorAll("[data-qn]").forEach(b => b.onclick = () => { localStorage.setItem("peb_qn", b.dataset.qn); render(); toast(`Mỗi bài luyện sẽ có ${b.dataset.qn} câu`); });
-});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-learn]"); if (!b) return;
   const [tid, en] = b.dataset.learn.split("|"); toggleLearned(tid, en);
   b.closest(".word").classList.toggle("learned");
 });
 
-/* flashcard */
-route(/^\/vocab\/([\w-]+)\/flash$/, id => {
-  const t = getTopic(id); if (!t) return notFound();
-  let list = [...t.words], i = 0;
-  app.innerHTML = `<div class="crumb"><a href="#/vocab">📚 Từ vựng</a> › <a href="#/vocab/${id}">${t.vi}</a> › Flashcard</div>
-  <h1>🃏 Flashcard: ${t.vi}</h1><p class="sub">Bấm vào thẻ để lật. Phím ← → để chuyển thẻ, phím cách để lật.</p>
-  <div class="flash-wrap"><div class="counter" id="fc"></div>
-    <div class="flash" id="card"><div class="flash-in">
-      <div class="face front"><div class="pic" id="fp"></div><div class="en" id="fe"></div><div class="ipa" id="fi"></div><div class="hint">Bấm để xem nghĩa 👆</div></div>
-      <div class="face back"><div class="pic" id="bp"></div><div class="vi" id="bv"></div><div class="note" id="bn" style="color:#c2255c"></div><div class="hint">Bấm để lật lại</div></div>
-    </div></div>
-    <div class="modes" style="justify-content:center">
-      <button class="btn ghost" id="prev">⬅️ Trước</button><button class="btn blue" id="sp">🔊 Nghe</button>
-      <button class="btn green" id="know">✅ Đã thuộc</button><button class="btn ghost" id="next">Tiếp ➡️</button>
-      <button class="btn ghost" id="mix">🔀 Trộn thẻ</button>
-    </div></div>`;
-  const card = $("#card");
-  function show() {
-    const w = list[i]; card.classList.remove("flip");
-    $("#fc").textContent = `Thẻ ${i + 1} / ${list.length}`;
-    $("#fp").textContent = w.pic; $("#fe").textContent = w.en; $("#fi").textContent = w.ipa;
-    $("#bp").textContent = w.pic; $("#bv").textContent = w.vi; $("#bn").textContent = w.note;
-    const on = (P.learned[id] || []).includes(w.en);
-    $("#know").textContent = on ? "↩️ Bỏ đánh dấu" : "✅ Đã thuộc";
-    say(w.en);
-  }
-  card.onclick = () => card.classList.toggle("flip");
-  $("#prev").onclick = () => { i = (i - 1 + list.length) % list.length; show(); };
-  $("#next").onclick = () => { i = (i + 1) % list.length; show(); };
-  $("#sp").onclick = () => say(list[i].en);
-  $("#know").onclick = () => { toggleLearned(id, list[i].en); toast("Đã lưu tiến độ ✔"); i = (i + 1) % list.length; show(); };
-  $("#mix").onclick = () => { list = shuffle(list); i = 0; show(); };
-  document.onkeydown = e => {
-    if (!$("#card")) return (document.onkeydown = null);
-    if (e.key === "ArrowRight") $("#next").click(); else if (e.key === "ArrowLeft") $("#prev").click();
-    else if (e.key === " ") { e.preventDefault(); card.classList.toggle("flip"); }
-  };
-  show();
-});
-
 /* quiz từ vựng */
 const hintOf = en => en.split("").map((c, i) => c === " " ? "  " : /[A-Za-z]/.test(c) ? (i === 0 || en[i - 1] === " " ? c : "_") : c).join(" ");
 const MODE_NAME = { mean: "📝 Chọn nghĩa", word: "🖼️ Nhìn hình chọn từ", listen: "🎧 Nghe & chọn", spell: "🔤 Đánh vần", type: "⌨️ Gõ từ" };
-route(/^\/vocab\/([\w-]+)\/quiz\/(\w+)$/, (id, mode) => {
+route(/^\/vocab\/([\w-]+)\/quiz\/(\w+)(?:\/(\d+))?$/, (id, mode, deck) => {
   const t = getTopic(id); if (!t || !MODE_NAME[mode]) return notFound();
-  const N = qCount(), pool = pick(t.words, N);
+  const src = deck ? t.words.slice((deck - 1) * 10, deck * 10) : t.words, pool = pick(src, qCount());
   const items = pool.map(w => {
     const others = pick(t.words.filter(x => x.en !== w.en && x.vi !== w.vi), 3);
     if (mode === "mean") { const o = shuffle([w, ...others]); return { t: "mc", q: `${spk(w.en)} <span>${esc(w.en)}</span> <span style="color:var(--muted);font-size:18px">${esc(w.ipa)}</span>`, o: o.map(x => x.vi), a: o.indexOf(w), e: `${w.en} = ${w.vi}`, auto: w.en }; }
@@ -231,7 +126,7 @@ route(/^\/vocab\/([\w-]+)\/quiz\/(\w+)$/, (id, mode) => {
     return { t: "spell", word: w, q: `<span class="pic">${w.pic}</span><span>${esc(w.vi)}</span> ${spk(w.en)}`, a: [w.en], e: `${w.vi} = ${w.en}`, auto: w.en };
   });
   app.innerHTML = `<div class="crumb"><a href="#/vocab">📚 Từ vựng</a> › <a href="#/vocab/${id}">${t.vi}</a> › ${MODE_NAME[mode]}</div>
-  <h1>${MODE_NAME[mode]}: ${t.vi}</h1><p class="sub">${N} câu ngẫu nhiên (đổi số câu ở trang chủ đề). Đúng từ 90% được 3 sao ⭐⭐⭐</p><div id="ex"></div>`;
+  <h1>${MODE_NAME[mode]}: ${t.vi}</h1><p class="sub">${pool.length} câu. Đúng từ 90% được 3 sao ⭐⭐⭐</p><div id="ex"></div>`;
   runExercise($("#ex"), items, `v-${id}-${mode}`, `#/vocab/${id}`);
 });
 
@@ -350,10 +245,11 @@ function runExercise(box, items, key, back) {
 }
 
 /* ---------- ngữ pháp ---------- */
+const GRAM_GROUPS = [["🌱 Câu cơ bản", ["to-be", "pronouns", "this-that", "there-is", "have-has", "can", "like-imperative"]], ["📦 Danh từ", ["a-an", "plural", "quantifiers"]], ["📍 Giới từ", ["prepositions", "time-prepositions"]], ["❓ Hỏi đáp", ["wh-questions", "wh-questions-2", "how-long-far", "make-questions", "answer-questions"]], ["⚖️ So sánh", ["compare", "comparative", "superlative", "compare-words"]]];
 route(/^\/grammar$/, () => {
-  app.innerHTML = `<h1>🧩 Ngữ pháp cơ bản</h1><p class="sub">Mỗi bài gồm: lý thuyết dễ hiểu → ví dụ có phát âm → bài tập có giải thích.</p>
-  <div class="grid">${GRAMMAR.map((g, n) => `<a class="card" href="#/grammar/${g.id}">${starsFor("g-" + g.id) ? `<span class="starsmall">${"⭐".repeat(starsFor("g-" + g.id))}</span>` : ""}
-    <div class="ic">${g.icon}</div><h3>Bài ${n + 1}. ${g.title}</h3><p>${g.vi} · ${g.exercises.length} câu</p></a>`).join("")}</div>`;
+  app.innerHTML = `${gramSwitch(0)}<h1>🧩 Ngữ pháp</h1><p class="sub">Mỗi bài có lý thuyết ngắn, ví dụ nghe được và bài tập.</p><div id="gt"></div>`;
+  const card = g => `<a class="card row" href="#/grammar/${g.id}"><div class="ic">${g.icon}</div><div><h3>${g.vi}</h3><p>${g.title}</p></div>${starsFor("g-" + g.id) ? `<span class="starsmall">${"⭐".repeat(starsFor("g-" + g.id))}</span>` : ""}</a>`;
+  segTabs($("#gt"), "grammar", GRAM_GROUPS.map(([h, ids]) => [h, () => `<div class="grid">${ids.map(id => card(GRAMMAR.find(g => g.id === id))).join("")}</div>`]));
 });
 function examplesHTML(ex) {
   return `<div class="exlist">${ex.map(([en, vi]) => `<div class="exitem">${spk(en)}<div class="t"><b>${esc(en)}</b><i>${esc(vi)}</i></div></div>`).join("")}</div>`;
@@ -365,7 +261,7 @@ route(/^\/grammar\/([\w-]+)$/, id => {
   <h1>${g.icon} ${g.title}</h1><p class="sub">${g.vi}</p>
   <div class="lesson"><h2 style="margin-top:0">📖 Lý thuyết</h2>${g.theory}</div>
   <div class="lesson"><h2 style="margin-top:0">💬 Ví dụ</h2>${examplesHTML(g.examples)}</div>
-  <div class="lesson"><h2 style="margin-top:0">✏️ Bài tập (${g.exercises.length} câu · 3 đề)</h2><div id="ex"></div></div>
+  <div class="lesson"><h2 style="margin-top:0">✏️ Bài tập </h2><div id="ex"></div></div>
   ${nx ? `<a class="btn ghost" href="#/grammar/${nx.id}">Bài tiếp: ${nx.title} ➡️</a>` : ""}`;
   exerciseSets($("#ex"), g, "g-" + id, "#/grammar/" + id);
 });
@@ -375,11 +271,11 @@ route(/^\/tenses$/, () => {
   const cardT = t => `<a class="card" href="#/tense/${t.id}">${starsFor("t-" + t.id) ? `<span class="starsmall">${"⭐".repeat(starsFor("t-" + t.id))}</span>` : ""}
      <div class="ic">${t.icon}</div><span class="tag ${t.level === "basic" ? "" : "adv"}">${t.level === "basic" ? "Tiểu học" : "Nâng cao"}</span>
      <h3>${t.vi}</h3><p>${t.name}</p></a>`;
-  app.innerHTML = `<h1>⏰ Các thì trong tiếng Anh</h1>
-  <p class="sub">Học sinh tiểu học cần nắm chắc <b>5 thì cơ bản</b> trước. Các thì nâng cao để học dần khi lên lớp lớn hơn.</p>
+  app.innerHTML = `${gramSwitch(1)}<h1>⏰ Các thì</h1>
+  <p class="sub">Em học chắc 5 thì cơ bản trước nhé.</p>
   <div class="modes"><a class="btn" href="#/tense-summary">📋 Bảng tổng hợp các thì</a><a class="btn blue" href="#/irregular">📒 Động từ bất quy tắc</a><a class="btn green" href="#/test">🏆 Kiểm tra các thì</a></div>
-  <h2>🌱 Thì cơ bản (tiểu học)</h2><div class="grid">${TENSES.filter(t => t.level === "basic").map(cardT).join("")}</div>
-  <h2>🚀 Thì nâng cao</h2><div class="grid">${TENSES.filter(t => t.level !== "basic").map(cardT).join("")}</div>`;
+  <div id="tt"></div>`;
+  segTabs($("#tt"), "tenses", [["🌱 Cơ bản", "basic"], ["🚀 Nâng cao", ""]].map(([h, k]) => [h, () => `<div class="grid">${TENSES.filter(t => (t.level === "basic") === !!k).map(cardT).join("")}</div>`]));
 });
 route(/^\/tense\/([\w-]+)$/, id => {
   const t = TENSES.find(x => x.id === id); if (!t) return notFound();
@@ -473,8 +369,8 @@ route(/^\/test\/run\/(\w+)$/, kind => {
 route(/^\/progress$/, () => {
   app.innerHTML = `<h1>📈 Tiến độ của em</h1>
   <div class="statrow"><div class="stat"><b>${totalStars()}</b><span>Ngôi sao</span></div><div class="stat"><b>${P.astro.dust} ✨</b><span>Bụi sao</span></div><div class="stat"><b>${P.days.length}</b><span>Tổng số ngày đã học</span></div></div>
-  <h2>📚 Từ vựng</h2><div class="grid">${TOPICS.map(topicCard).join("")}</div>
-  <h2>🧩 Ngữ pháp & ⏰ Các thì</h2>
+  <h2>📚 Từ vựng</h2>${TOPICS.some(t => learnedCount(t.id)) ? `<div class="topics">${TOPICS.filter(t => learnedCount(t.id)).map(t => `<a class="topic" href="#/vocab/${t.id}" style="--c:${t.color}"><span class="ball">${t.icon}</span><b>${esc(t.vi)}</b><small>Đã thuộc ${learnedCount(t.id)}/${t.words.length}</small></a>`).join("")}</div>` : `<p>Em chưa thuộc từ nào. <a class="btn small" href="#/vocab">Học bộ thẻ đầu tiên</a></p>`}
+  <h2>🧩 Ngữ pháp và các thì</h2>
   <div class="lesson"><table class="gt"><tr><th>Bài</th><th>Điểm cao nhất</th><th>Sao</th></tr>
   ${[...GRAMMAR.map(g => ["g-" + g.id, "Ngữ pháp: " + g.title, "#/grammar/" + g.id]), ...TENSES.map(t => ["t-" + t.id, "Thì: " + t.vi, "#/tense/" + t.id])]
     .map(([k, n, h]) => `<tr><td><a href="${h}">${esc(n)}</a></td><td>${bestFor(k) != null ? bestFor(k) + "%" : "—"}</td><td>${starStr(starsFor(k))}</td></tr>`).join("")}</table></div>`;
@@ -515,13 +411,10 @@ function toTyping(x) {
 function exerciseSets(box, lesson, key, back) {
   const all = lesson.exercises, orders = buildOrderItems(lesson);
   const size = Math.ceil(all.length / 3), sets = [0, 1, 2].map(n => all.slice(n * size, n * size + size)).filter(x => x.length);
-  box.innerHTML = `<p>Chọn đề để làm. Mỗi đề có điểm và sao riêng.</p><div class="modes">
-    ${sets.map((s, n) => `<button class="btn ${["", "blue", "green"][n]}" data-set="${n}">📝 Đề ${n + 1} (${s.length} câu) ${P.stars[key + "-s" + (n + 1)] ? "⭐".repeat(P.stars[key + "-s" + (n + 1)]) : ""}</button>`).join("")}
-    <button class="btn ghost" data-set="rand">🎲 Ngẫu nhiên 10 câu</button><button class="btn ghost" data-set="all">📚 Làm tất cả (${all.length} câu)</button></div>
-    <p style="margin-top:14px"><b>🧱 Ghép câu:</b> các từ bị xáo trộn, em bấm lần lượt để xếp thành câu đúng (có ${orders.length} câu).</p>
-    <p style="margin-top:14px"><b>⌨️ Gõ đáp án:</b> không có lựa chọn sẵn, em tự gõ từ còn thiếu hoặc gõ lại cả câu.</p>
-    <div class="modes"><button class="btn blue" data-set="type">⌨️ Gõ đáp án (10 câu) ${P.stars[key + "-stype"] ? "⭐".repeat(P.stars[key + "-stype"]) : ""}</button>
-    <button class="btn" style="background:#9b5de5;box-shadow:0 4px 0 #7b3fc4" data-set="order">🧱 Ghép câu (${Math.min(10, orders.length)} câu) ${P.stars[key + "-sorder"] ? "⭐".repeat(P.stars[key + "-sorder"]) : ""}</button></div>`;
+  const st = k => P.stars[key + k] ? `<span class="tstar">${"⭐".repeat(P.stars[key + k])}</span>` : "";
+  const tl = (v, ic, n, p, k) => `<button class="tile2" data-set="${v}"><span class="ti">${ic}</span><b>${n}</b><small>${p}</small>${st(k)}</button>`;
+  box.innerHTML = `<div class="tiles">${tl("rand", "🎲", "Luyện nhanh", "10 câu ngẫu nhiên", "-srand")}${tl("order", "🧱", "Ghép câu", `${Math.min(10, orders.length)} câu`, "-sorder")}${tl("type", "⌨️", "Gõ đáp án", "10 câu", "-stype")}</div>
+    <details class="fold"><summary>📝 Làm theo đề (${all.length} câu)</summary><div class="modes">${sets.map((x, n) => `<button class="btn ghost small" data-set="${n}">Đề ${n + 1} (${x.length} câu) ${P.stars[key + "-s" + (n + 1)] ? "⭐".repeat(P.stars[key + "-s" + (n + 1)]) : ""}</button>`).join("")}<button class="btn ghost small" data-set="all">Làm tất cả</button></div></details>`;
   box.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
     const v = b.dataset.set;
     if (v === "order") runExercise(box, pick(orders, 10), key + "-sorder", back);
